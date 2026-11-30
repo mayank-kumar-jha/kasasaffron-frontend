@@ -31,10 +31,10 @@ export default function B2b() {
 
   const seoLang = (i18n.language || 'en').split('-')[0];
   const seoCopy = seoLang === 'es'
-    ? { title: 'Croquetas gourmet para restaurantes y catering en Barcelona', description: 'En Kasa Saffron elaboramos croquetas gourmet en Barcelona para restaurantes, hoteles y empresas de catering. Cuéntanos qué necesita tu negocio y hablemos de una colaboración.' }
+    ? { title: 'Proveedor de croquetas congeladas para hostelería en Barcelona', description: 'Kasa Saffron es tu proveedor de croquetas artesanas congeladas en Barcelona para restaurantes, bares, hoteles y catering. Consulta opciones al por mayor y distribución para hostelería.' }
     : (seoLang === 'ca' || seoLang === 'cat')
-      ? { title: 'Croquetes gourmet per a restaurants i càtering a Barcelona', description: 'A Kasa Saffron preparem croquetes gourmet a Barcelona per a restaurants, hotels i serveis de càtering. Explica’ns què necessita el teu negoci i parlem de com podem col·laborar.' }
-      : { title: 'Gourmet Croquettes for Restaurants & Catering in Barcelona', description: 'At Kasa Saffron, we make gourmet croquettes in Barcelona for restaurants, hotels and catering teams. Tell us what your kitchen needs and let’s talk about working together.' };
+      ? { title: 'Proveïdor de croquetes congelades per a hostaleria a Barcelona', description: 'A Kasa Saffron elaborem croquetes artesanes congelades a Barcelona per a restaurants, bars, hotels i càtering. Consulta opcions a l’engròs i distribució per a hostaleria.' }
+      : { title: 'Frozen Croquette Supplier for Hospitality in Barcelona', description: 'Kasa Saffron makes artisan frozen croquettes in Barcelona for restaurants, bars, hotels and caterers. Explore wholesale supply and distribution options for hospitality businesses.' };
 
   const displayFlavours = adminFlavours && adminFlavours.length > 0 ? adminFlavours : FLAVOURS;
 
@@ -929,6 +929,37 @@ export default function B2b() {
         </div>
       </section>
 
+
+      {/* SEO CONTENT — B2B search intent and useful buyer information */}
+      <section className="relative z-10 py-12 md:py-16 bg-[#fdf6ee]">
+        <div className="max-w-5xl mx-auto px-6 md:px-14">
+          <div className="max-w-4xl mx-auto">
+            <h2 className="text-2xl md:text-3xl text-[#720303] mb-4" style={{ fontFamily: "'Cinzel', serif" }}>
+              {t('b2b.seoIntroTitle')}
+            </h2>
+            <p className="text-sm md:text-base leading-relaxed text-[#63554e] mb-8">
+              {t('b2b.seoIntroText')}
+            </p>
+            <h2 className="text-xl md:text-2xl text-[#720303] mb-3" style={{ fontFamily: "'Cinzel', serif" }}>
+              {t('b2b.seoWholesaleTitle')}
+            </h2>
+            <p className="text-sm md:text-base leading-relaxed text-[#63554e] mb-10">
+              {t('b2b.seoWholesaleText')}
+            </p>
+            <h2 className="text-xl md:text-2xl text-[#720303] mb-5" style={{ fontFamily: "'Cinzel', serif" }}>
+              {t('b2b.faqTitle')}
+            </h2>
+            <div className="space-y-3">
+              {t('b2b.faq', { returnObjects: true }).map((item, index) => (
+                <details key={index} className="group rounded-xl border border-[#BD561A]/20 bg-white p-4">
+                  <summary className="cursor-pointer font-semibold text-[#720303]">{item.question}</summary>
+                  <p className="mt-3 text-sm leading-relaxed text-[#63554e]">{item.answer}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* ════════════════════════════════════════════════════════════
           SECTION 8 — WHOLESALE INQUIRY FORM
