@@ -77,10 +77,10 @@
   },
   "b2b": {
     "heroBadge": "••• Venta al por mayor y B2B •••",
-    "heroTitle1": "Croquetas congeladas",
-    "heroTitle2": "para hostelería en Barcelona",
-    "heroSubtitle": "Elaboradas para Hostelería",
-    "heroDesc": "Proveedor de croquetas artesanas congeladas para restaurantes, bares, hoteles y catering. Elaboradas en Barcelona con ingredientes 100% naturales.",
+    "heroTitle1": "Croquetas para restaurantes",
+    "heroTitle2": "y catering",
+    "heroSubtitle": "Fabricantes de croquetas artesanas en Barcelona",
+    "heroDesc": "Croquetas congeladas para hostelería: elaboramos croquetas artesanas en Barcelona para restaurantes, bares, hoteles, catering y distribuidores. Consulta nuestras opciones de croquetas al por mayor.",
     "heroBtn1": "Conviértete en Socio",
     "heroBtn2": "Ver Catálogo",
     "heroFloating1": "Congeladas Frescas",
@@ -108,7 +108,7 @@
     "bullets": [
       "Presupuesto personalizado en 24 horas",
       "Muestras gratuitas para tu equipo",
-      "Sin compromiso de pedido mínimo",
+      "Pedido mínimo de 10 kg en Barcelona",
       "Entrega flexible en Barcelona",
       "Sabores personalizados disponibles",
       "Soporte directo por WhatsApp"
