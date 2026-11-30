@@ -77,10 +77,10 @@
   },
   "b2b": {
     "heroBadge": "••• Venda a l'engròs i B2B •••",
-    "heroTitle1": "Croquetes",
-    "heroTitle2": "a l'engròs",
+    "heroTitle1": "Croquetes congelades",
+    "heroTitle2": "per a hostaleria a Barcelona",
     "heroSubtitle": "Elaborades per a l'Hostaleria",
-    "heroDesc": "Croquetes prèmium per a restaurants, cafeteries, hotels i distribuïdors. Elaborades a mà a Barcelona amb ingredients 100% naturals.",
+    "heroDesc": "Proveïdor de croquetes artesanes congelades per a restaurants, bars, hotels i càtering. Elaborades a Barcelona amb ingredients 100% naturals.",
     "heroBtn1": "Fes-te Soci",
     "heroBtn2": "Veure Catàleg",
     "heroFloating1": "Congelades Fresques",
@@ -221,6 +221,29 @@
       {
         "title": "Entrega",
         "desc": "Croquetes fresques congelades entregades a la teva porta en un termini de 24-48 hores."
+      }
+    ],
+    "seoIntroTitle": "Proveïdor de croquetes a Barcelona per a professionals de l’hostaleria",
+    "seoIntroText": "Kasa Saffron és un proveïdor de croquetes per a restaurants, hotels, bars i empreses de càtering que busquen qualitat artesana i un subministrament fiable. Elaborem croquetes congelades per a hostaleria al nostre obrador de Barcelona, amb receptes cuidades i ingredients seleccionats. Treballem amb negocis que necessiten croquetes per a restaurants, serveis de càtering i bars, amb formats pensats per a cuines professionals.",
+    "seoWholesaleTitle": "Croquetes a l’engròs i distribució per a restaurants, bars i càtering",
+    "seoWholesaleText": "Com a fabricants de croquetes artesanes, oferim opcions a l’engròs per a negocis d’alimentació i hostaleria. Si busques croquetes congelades a l’engròs, un distribuïdor de croquetes o un obrador de croquetes a Barcelona, el nostre equip et pot orientar sobre sabors, formats, disponibilitat i lliuraments. Explica’ns el volum que necessites i estudiarem l’opció adequada per al teu negoci.",
+    "faqTitle": "Preguntes freqüents sobre el nostre servei de proveïment de croquetes",
+    "faq": [
+      {
+        "question": "Sou proveïdors de croquetes per a restaurants i càtering a Barcelona?",
+        "answer": "Sí. Elaborem croquetes artesanes a Barcelona i atenem consultes de restaurants, bars, hotels, empreses de càtering i distribuïdors professionals."
+      },
+      {
+        "question": "Quins tipus de croquetes congelades oferiu a l’hostaleria?",
+        "answer": "Disposem de diversos sabors artesans per a cuines professionals. Contacta amb el nostre equip per consultar el catàleg actualitzat, els formats i la disponibilitat."
+      },
+      {
+        "question": "Quina és la comanda mínima? Podeu preparar comandes de 10 kg a Barcelona?",
+        "answer": "El volum mínim i la possibilitat de preparar una comanda de 10 kg depenen de la selecció de productes, el format i la planificació del lliurament. Contacta amb nosaltres per confirmar les condicions vigents abans de fer la comanda."
+      },
+      {
+        "question": "Feu lliuraments per a bars, restaurants i càtering?",
+        "answer": "Consulta amb el nostre equip les zones, els terminis i les condicions de lliurament disponibles per al teu negoci a Barcelona."
       }
     ]
   },

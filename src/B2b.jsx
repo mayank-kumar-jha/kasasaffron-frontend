@@ -31,10 +31,10 @@ export default function B2b() {
 
   const seoLang = (i18n.language || 'en').split('-')[0];
   const seoCopy = seoLang === 'es'
-    ? { title: 'Croquetas gourmet para restaurantes y catering en Barcelona', description: 'En Kasa Saffron elaboramos croquetas gourmet en Barcelona para restaurantes, hoteles y empresas de catering. Cuéntanos qué necesita tu negocio y hablemos de una colaboración.' }
+    ? { title: 'Croquetas congeladas para hostelería | Proveedor en Barcelona', description: 'Proveedor de croquetas en Barcelona para restaurantes, bares, hoteles y catering. Fabricantes de croquetas artesanas y congeladas al por mayor para profesionales de hostelería.' }
     : (seoLang === 'ca' || seoLang === 'cat')
-      ? { title: 'Croquetes gourmet per a restaurants i càtering a Barcelona', description: 'A Kasa Saffron preparem croquetes gourmet a Barcelona per a restaurants, hotels i serveis de càtering. Explica’ns què necessita el teu negoci i parlem de com podem col·laborar.' }
-      : { title: 'Gourmet Croquettes for Restaurants & Catering in Barcelona', description: 'At Kasa Saffron, we make gourmet croquettes in Barcelona for restaurants, hotels and catering teams. Tell us what your kitchen needs and let’s talk about working together.' };
+      ? { title: 'Proveïdor de croquetes congelades per a hostaleria a Barcelona', description: 'A Kasa Saffron elaborem croquetes artesanes congelades a Barcelona per a restaurants, bars, hotels i càtering. Consulta opcions a l’engròs i distribució per a hostaleria.' }
+      : { title: 'Frozen Croquette Supplier for Hospitality in Barcelona', description: 'Kasa Saffron makes artisan frozen croquettes in Barcelona for restaurants, bars, hotels and caterers. Explore wholesale supply and distribution options for hospitality businesses.' };
 
   const displayFlavours = adminFlavours && adminFlavours.length > 0 ? adminFlavours : FLAVOURS;
 
@@ -395,6 +395,36 @@ export default function B2b() {
         </div>
       </section>
 
+
+      {seoLang === 'es' && (
+        <section className="relative z-10 bg-[#fdf6ee] py-14 md:py-20">
+          <div className="max-w-5xl mx-auto px-6 md:px-14">
+            <div className="max-w-3xl mx-auto">
+              <h2 className="text-2xl md:text-3xl text-[#720303] mb-4" style={{ fontFamily: "'Cinzel', serif" }}>Fabricantes de croquetas artesanas en Barcelona</h2>
+              <p className="text-sm md:text-base text-[#514944] leading-relaxed mb-6">En Kasa Saffron elaboramos croquetas artesanas en Barcelona para profesionales de la hostelería. Nuestro obrador de croquetas en Barcelona prepara recetas gourmet para restaurantes, bares, hoteles y empresas de catering que buscan un producto cuidado y un suministro profesional.</p>
+              <h2 className="text-xl md:text-2xl text-[#720303] mb-3" style={{ fontFamily: "'Cinzel', serif" }}>Croquetas al por mayor: croquetas congeladas para hostelería y bares</h2>
+              <p className="text-sm md:text-base text-[#514944] leading-relaxed mb-6">Ofrecemos croquetas congeladas para bares y restaurantes, pensadas para facilitar el servicio en cocina. Si buscas croquetas congeladas por mayor o croquetas al por mayor, contacta con nuestro equipo para consultar sabores, formatos, disponibilidad y condiciones de entrega.</p>
+              <h2 className="text-xl md:text-2xl text-[#720303] mb-3" style={{ fontFamily: "'Cinzel', serif" }}>Proveedor y distribuidor de croquetas para restaurantes y catering</h2>
+              <p className="text-sm md:text-base text-[#514944] leading-relaxed mb-6">Como proveedor de croquetas para negocios de hostelería, atendemos consultas profesionales de restaurantes, catering y distribuidores. Trabajamos para ofrecer croquetas artesanas para restaurantes y soluciones adaptadas a las necesidades de cada cocina profesional.</p>
+              <p className="text-sm md:text-base text-[#514944] leading-relaxed mb-8">¿Necesitas un fabricante de croquetas artesanas o un distribuidor de croquetas en Barcelona? Cuéntanos el volumen que necesitas y te informaremos sobre el catálogo y las condiciones para tu negocio.</p>
+              <h2 className="text-xl md:text-2xl text-[#720303] mb-4" style={{ fontFamily: "'Cinzel', serif" }}>Preguntas frecuentes sobre nuestro proveedor de croquetas</h2>
+              <div className="space-y-5">
+                <div><h3 className="font-semibold text-[#720303] mb-1">¿Sois proveedor de croquetas para restaurantes, bares y catering?</h3><p className="text-sm text-[#514944] leading-relaxed">Sí. En Kasa Saffron atendemos consultas profesionales de restaurantes, bares, hoteles y empresas de catering que buscan croquetas artesanas y congeladas.</p></div>
+                <div><h3 className="font-semibold text-[#720303] mb-1">¿Cuál es el pedido mínimo para Barcelona?</h3><p className="text-sm text-[#514944] leading-relaxed">El pedido mínimo indicado para Barcelona es de 10 kg. Contacta con nuestro equipo para confirmar disponibilidad, formatos y condiciones de entrega vigentes.</p></div>
+                <div><h3 className="font-semibold text-[#720303] mb-1">¿Ofrecéis croquetas congeladas al por mayor?</h3><p className="text-sm text-[#514944] leading-relaxed">Consulta nuestro catálogo de croquetas congeladas para hostelería y solicita una propuesta para el volumen que necesita tu negocio.</p></div>
+              </div>
+            </div>
+          </div>
+          <script type="application/ld+json">{JSON.stringify({
+            '@context': 'https://schema.org', '@type': 'FAQPage',
+            mainEntity: [
+              { '@type': 'Question', name: '¿Sois proveedor de croquetas para restaurantes, bares y catering?', acceptedAnswer: { '@type': 'Answer', text: 'Sí. En Kasa Saffron atendemos consultas profesionales de restaurantes, bares, hoteles y empresas de catering que buscan croquetas artesanas y congeladas.' } },
+              { '@type': 'Question', name: '¿Cuál es el pedido mínimo para Barcelona?', acceptedAnswer: { '@type': 'Answer', text: 'El pedido mínimo indicado para Barcelona es de 10 kg. Contacta con nuestro equipo para confirmar disponibilidad, formatos y condiciones de entrega vigentes.' } },
+              { '@type': 'Question', name: '¿Ofrecéis croquetas congeladas al por mayor?', acceptedAnswer: { '@type': 'Answer', text: 'Consulta nuestro catálogo de croquetas congeladas para hostelería y solicita una propuesta para el volumen que necesita tu negocio.' } }
+            ]
+          })}</script>
+        </section>
+      )}
 
       {/* ════════════════════════════════════════════════════════════
           SECTION 3 — TESTIMONIAL (FROM OUR PARTNERS)
@@ -929,6 +959,37 @@ export default function B2b() {
         </div>
       </section>
 
+
+      {/* SEO CONTENT — B2B search intent and useful buyer information */}
+      <section className="relative z-10 py-12 md:py-16 bg-[#fdf6ee]">
+        <div className="max-w-5xl mx-auto px-6 md:px-14">
+          <div className="max-w-4xl mx-auto">
+            <h2 className="text-2xl md:text-3xl text-[#720303] mb-4" style={{ fontFamily: "'Cinzel', serif" }}>
+              {t('b2b.seoIntroTitle')}
+            </h2>
+            <p className="text-sm md:text-base leading-relaxed text-[#63554e] mb-8">
+              {t('b2b.seoIntroText')}
+            </p>
+            <h2 className="text-xl md:text-2xl text-[#720303] mb-3" style={{ fontFamily: "'Cinzel', serif" }}>
+              {t('b2b.seoWholesaleTitle')}
+            </h2>
+            <p className="text-sm md:text-base leading-relaxed text-[#63554e] mb-10">
+              {t('b2b.seoWholesaleText')}
+            </p>
+            <h2 className="text-xl md:text-2xl text-[#720303] mb-5" style={{ fontFamily: "'Cinzel', serif" }}>
+              {t('b2b.faqTitle')}
+            </h2>
+            <div className="space-y-3">
+              {t('b2b.faq', { returnObjects: true }).map((item, index) => (
+                <details key={index} className="group rounded-xl border border-[#BD561A]/20 bg-white p-4">
+                  <summary className="cursor-pointer font-semibold text-[#720303]">{item.question}</summary>
+                  <p className="mt-3 text-sm leading-relaxed text-[#63554e]">{item.answer}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* ════════════════════════════════════════════════════════════
           SECTION 8 — WHOLESALE INQUIRY FORM

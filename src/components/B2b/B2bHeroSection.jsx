@@ -153,13 +153,9 @@ export default function B2bHeroSection({ t, scrollYProgress }) {
             className="text-[1.5rem] md:text-[2.2rem] lg:text-[2.8rem] font-medium text-[#720303] leading-[1.15] mb-3"
             style={{ fontFamily: "'Cinzel', serif" }}
           >
-            {words1.map((w, i) => (
-              <BlurWord key={`w1-${i}`} word={w} delay={TEXT_DELAY_BASE + i * 0.15} />
-            ))}
+            <span>{titleLine1}</span>
             <br />
-            {words2.map((w, i) => (
-              <BlurWord key={`w2-${i}`} word={w} delay={TEXT_DELAY_BASE + (words1.length + i) * 0.15} />
-            ))}
+            <span>{titleLine2}</span>
           </h1>
 
           {/* Description — word-by-word blur+scale spring */}

@@ -77,10 +77,10 @@
   },
   "b2b": {
     "heroBadge": "••• Venta al por mayor y B2B •••",
-    "heroTitle1": "Croquetas",
-    "heroTitle2": "al por mayor",
-    "heroSubtitle": "Elaboradas para Hostelería",
-    "heroDesc": "Croquetas premium para restaurantes, cafeterías, hoteles y distribuidores. Elaboradas a mano en Barcelona con ingredientes 100% naturales.",
+    "heroTitle1": "Croquetas para restaurantes",
+    "heroTitle2": "Croquetas para catering",
+    "heroSubtitle": "Fabricantes de croquetas artesanas en Barcelona",
+    "heroDesc": "Croquetas congeladas para hostelería: elaboramos croquetas artesanas en Barcelona para restaurantes, bares, hoteles, catering y distribuidores. Consulta nuestras opciones de croquetas al por mayor.",
     "heroBtn1": "Conviértete en Socio",
     "heroBtn2": "Ver Catálogo",
     "heroFloating1": "Congeladas Frescas",
@@ -108,7 +108,7 @@
     "bullets": [
       "Presupuesto personalizado en 24 horas",
       "Muestras gratuitas para tu equipo",
-      "Sin compromiso de pedido mínimo",
+      "Pedido mínimo de 10 kg en Barcelona",
       "Entrega flexible en Barcelona",
       "Sabores personalizados disponibles",
       "Soporte directo por WhatsApp"
@@ -221,6 +221,29 @@
       {
         "title": "Entrega",
         "desc": "Croquetas frescas congeladas entregadas en tu puerta en un plazo de 24-48 horas."
+      }
+    ],
+    "seoIntroTitle": "Proveedor de croquetas en Barcelona para profesionales de la hostelería",
+    "seoIntroText": "Kasa Saffron es un proveedor de croquetas para restaurantes, hoteles, bares y empresas de catering que buscan calidad artesanal y un suministro fiable. Elaboramos croquetas congeladas para hostelería en nuestro obrador de Barcelona, con recetas cuidadas e ingredientes seleccionados. Trabajamos con negocios que necesitan croquetas para restaurantes, croquetas para catering y croquetas congeladas para bares, con formatos pensados para cocinas profesionales.",
+    "seoWholesaleTitle": "Croquetas al por mayor y distribución para restaurantes, bares y catering",
+    "seoWholesaleText": "Como fabricantes de croquetas artesanas, ofrecemos croquetas al por mayor para negocios de alimentación y hostelería. Si buscas croquetas congeladas por mayor, un distribuidor de croquetas o un obrador de croquetas en Barcelona, nuestro equipo puede orientarte sobre sabores, formatos, disponibilidad y entregas. Cuéntanos el volumen que necesitas y estudiaremos contigo la opción adecuada para tu negocio.",
+    "faqTitle": "Preguntas frecuentes sobre nuestro servicio como proveedor de croquetas",
+    "faq": [
+      {
+        "question": "¿Sois un proveedor de croquetas para restaurantes y catering en Barcelona?",
+        "answer": "Sí. Elaboramos croquetas artesanas en Barcelona y atendemos consultas de restaurantes, bares, hoteles, empresas de catering y distribuidores profesionales."
+      },
+      {
+        "question": "¿Qué tipos de croquetas congeladas para hostelería ofrecéis?",
+        "answer": "Disponemos de distintos sabores artesanos para cocinas profesionales. Contacta con nuestro equipo para consultar el catálogo actualizado, formatos y disponibilidad."
+      },
+      {
+        "question": "¿Cuál es el pedido mínimo? ¿Podéis preparar pedidos de 10 kg en Barcelona?",
+        "answer": "El volumen mínimo y la posibilidad de preparar un pedido de 10 kg dependen del surtido, el formato y la planificación de entrega. Contacta con nosotros para confirmar las condiciones vigentes antes de realizar el pedido."
+      },
+      {
+        "question": "¿Realizáis entregas para bares, restaurantes y catering?",
+        "answer": "Consulta con nuestro equipo las zonas, los plazos y las condiciones de entrega disponibles para tu negocio en Barcelona."
       }
     ]
   },

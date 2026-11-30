@@ -77,10 +77,10 @@
   },
   "b2b": {
     "heroBadge": "••• Wholesale & B2B •••",
-    "heroTitle1": "Wholesale",
-    "heroTitle2": "Croquettes",
+    "heroTitle1": "Frozen Croquettes",
+    "heroTitle2": "for Hospitality in Barcelona",
     "heroSubtitle": "Crafted for Hospitality",
-    "heroDesc": "Premium croquetas for restaurants, cafés, hotels, retailers, and distributors. Handcrafted in Barcelona with 100% natural ingredients.",
+    "heroDesc": "Artisan frozen croquettes for restaurants, bars, hotels and catering teams. Handcrafted in Barcelona with 100% natural ingredients.",
     "heroBtn1": "Become a Partner",
     "heroBtn2": "View Catalogue",
     "heroFloating1": "Frozen Fresh",
@@ -221,6 +221,29 @@
       {
         "title": "Delivery",
         "desc": "Frozen fresh croquetas delivered to your door within 24–48 hours."
+      }
+    ],
+    "seoIntroTitle": "A frozen croquette supplier in Barcelona for hospitality businesses",
+    "seoIntroText": "Kasa Saffron supplies artisan croquettes to restaurants, hotels, bars and catering companies looking for consistent quality and dependable supply. We prepare frozen croquettes for professional kitchens in our Barcelona workshop, using carefully selected ingredients and considered recipes. Our range is designed for restaurants, catering teams and bars that need practical products with a handcrafted character.",
+    "seoWholesaleTitle": "Wholesale croquettes and distribution for restaurants, bars and caterers",
+    "seoWholesaleText": "As artisan croquette makers, we offer wholesale options for food-service businesses. If you are looking for frozen croquettes in bulk, a croquette distributor or a croquette workshop in Barcelona, our team can discuss flavours, formats, availability and delivery. Tell us the volume you need and we will help identify a suitable option for your business.",
+    "faqTitle": "Frequently asked questions about our croquette supply",
+    "faq": [
+      {
+        "question": "Are you a croquette supplier for restaurants and caterers in Barcelona?",
+        "answer": "Yes. We make artisan croquettes in Barcelona and welcome enquiries from restaurants, bars, hotels, catering companies and professional distributors."
+      },
+      {
+        "question": "What frozen croquettes do you offer to hospitality businesses?",
+        "answer": "We offer a selection of artisan flavours for professional kitchens. Contact our team for the current catalogue, formats and availability."
+      },
+      {
+        "question": "What is the minimum order? Can you prepare a 10 kg order in Barcelona?",
+        "answer": "Minimum volumes and the availability of a 10 kg order depend on the product mix, format and delivery schedule. Please contact our team to confirm the current terms before ordering."
+      },
+      {
+        "question": "Do you deliver to bars, restaurants and catering businesses?",
+        "answer": "Contact our team to confirm delivery areas, lead times and current delivery terms for your business in Barcelona."
       }
     ]
   },
