@@ -1,5 +1,9 @@
 {
   "rewrites": [
+    { "source": "/blog", "destination": "/api/gone" },
+    { "source": "/blog/:path*", "destination": "/api/gone" },
+    { "source": "/es/blog", "destination": "/api/gone" },
+    { "source": "/es/blog/:path*", "destination": "/api/gone" },
     {
       "source": "/(.*)",
       "destination": "/"
