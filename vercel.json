@@ -77,19 +77,57 @@
     }
   ],
   "rewrites": [
-    { "source": "/blog", "destination": "/api/gone" },
-    { "source": "/blog/:path*", "destination": "/api/gone" },
-    { "source": "/es/blog", "destination": "/api/gone" },
-    { "source": "/es/blog/:path*", "destination": "/api/gone" },
-    { "source": "/croquetas/noticies", "destination": "/api/gone" },
-    { "source": "/croquetas/noticies/:path*", "destination": "/api/gone" },
-    { "source": "/blog/tag/:path*", "destination": "/api/gone" },
-    { "source": "/blog/author/:path*", "destination": "/api/gone" },
-    { "source": "/es/croquetas/sin-categoria-es", "destination": "/api/gone" },
-    { "source": "/es/croquetas/sin-categoria-es/:path*", "destination": "/api/gone" },
+    {
+      "source": "/blog",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/blog/:path*",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/es/blog",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/es/blog/:path*",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/croquetas/noticies",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/croquetas/noticies/:path*",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/blog/tag/:path*",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/blog/author/:path*",
+      "destination": "/api/gone"
+    },
     {
       "source": "/(.*)",
       "destination": "/"
+    },
+    {
+      "source": "/shop/croquetes-de-carbasso-i-formatge-vega/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/es/tienda/croquetas-de-calabacin-y-queso-vegano/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/es/carrito/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/botiga/",
+      "destination": "/api/gone"
     }
   ]
 }
