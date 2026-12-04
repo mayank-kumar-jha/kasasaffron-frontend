@@ -110,10 +110,6 @@
       "destination": "/api/gone"
     },
     {
-      "source": "/(.*)",
-      "destination": "/"
-    },
-    {
       "source": "/shop/croquetes-de-carbasso-i-formatge-vega/",
       "destination": "/api/gone"
     },
@@ -128,6 +124,10 @@
     {
       "source": "/botiga/",
       "destination": "/api/gone"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/"
     }
   ]
 }
