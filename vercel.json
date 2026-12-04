@@ -1,9 +1,130 @@
 {
+  "redirects": [
+    {
+      "source": "/home",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/home/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/croquetas/nuestras-croquetas/",
+      "destination": "/flavours",
+      "permanent": true
+    },
+    {
+      "source": "/es/croquetas/nuestras-croquetas/",
+      "destination": "/flavours",
+      "permanent": true
+    },
+    {
+      "source": "/es/croquetas/sin-categoria-es/",
+      "destination": "/flavours",
+      "permanent": true
+    },
+    {
+      "source": "/es/croquetas/sin-categoria-es/page/:page",
+      "destination": "/flavours",
+      "permanent": true
+    },
+    {
+      "source": "/shop/croquetes-carn-olla/",
+      "destination": "/flavours/croquetes-de-carn-dolla",
+      "permanent": true
+    },
+    {
+      "source": "/shop/croquetes-de-rap-i-gambes/",
+      "destination": "/flavours/croquetes-de-rap-i-gambes",
+      "permanent": true
+    },
+    {
+      "source": "/shop/croquetes-de-formatge-blau/",
+      "destination": "/flavours/croquetes-de-formatge-blau",
+      "permanent": true
+    },
+    {
+      "source": "/es/tienda/croquetas-de-boletus-edulis/",
+      "destination": "/flavours/croquetas-de-boletus-edulis",
+      "permanent": true
+    },
+    {
+      "source": "/es/tienda/croquetas-cocido/",
+      "destination": "/flavours/croquetas-de-cocido",
+      "permanent": true
+    },
+    {
+      "source": "/es/tienda/croquetas-de-formatge-blau/",
+      "destination": "/flavours/croquetes-de-formatge-blau",
+      "permanent": true
+    },
+    {
+      "source": "/es/tienda/croquetes-de-pit-de-pollastre-rostit/",
+      "destination": "/flavours/croquetes-de-pollastre-rostit",
+      "permanent": true
+    },
+    {
+      "source": "/es/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/es",
+      "destination": "/",
+      "permanent": true
+    }
+  ],
   "rewrites": [
-    { "source": "/blog", "destination": "/api/gone" },
-    { "source": "/blog/:path*", "destination": "/api/gone" },
-    { "source": "/es/blog", "destination": "/api/gone" },
-    { "source": "/es/blog/:path*", "destination": "/api/gone" },
+    {
+      "source": "/blog",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/blog/:path*",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/es/blog",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/es/blog/:path*",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/croquetas/noticies",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/croquetas/noticies/:path*",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/blog/tag/:path*",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/blog/author/:path*",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/shop/croquetes-de-carbasso-i-formatge-vega/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/es/tienda/croquetas-de-calabacin-y-queso-vegano/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/es/carrito/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/botiga/",
+      "destination": "/api/gone"
+    },
     {
       "source": "/(.*)",
       "destination": "/"
