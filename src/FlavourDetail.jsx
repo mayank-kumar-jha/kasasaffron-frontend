@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Helmet } from 'react-helmet-async';
 import { useCart } from './context/CartContext';
 import { useAdmin } from './context/AdminContext';
-import { isChorizoFlavour, withChorizoFlavour } from './data/chorizoFlavour';
+import { CHORIZO_UNAVAILABLE_LABELS, canOrderChorizo, isChorizoFlavour, withChorizoFlavour } from './data/chorizoFlavour';
 import NewFlavourBadge from './components/NewFlavourBadge';
 import {
   FLAVOURS,
@@ -105,7 +105,7 @@ export default function FlavourDetail() {
   // Lookup flavour by slug
   const result = useMemo(() => getFlavourBySlug(slug), [slug]);
   const cmsChorizo = adminFlavours.find(f => isChorizoFlavour(f) && (!f.status || f.status === 'ACTIVE'));
-  const chorizoAvailable = Boolean(cmsChorizo) || (import.meta.env.DEV && !adminFlavours.some(isChorizoFlavour));
+  const chorizoAvailable = canOrderChorizo(adminFlavours, import.meta.env.DEV);
   const flavour = useMemo(() => {
     if (isChorizoFlavour(result?.flavour) && cmsChorizo) return withChorizoFlavour([cmsChorizo])[0];
     return result?.flavour;
@@ -165,7 +165,6 @@ export default function FlavourDetail() {
   const price = selectedSize === '500g' ? flavour.price500g : flavour.price1kg;
   const pieces = selectedSize === '500g' ? '15 pcs' : '30 pcs';
   const canOrder = !isChorizoFlavour(flavour) || chorizoAvailable;
-  const unavailableText = { en: 'Currently unavailable', es: 'No disponible actualmente', ca: 'No disponible actualment' };
 
   // Allergens & Ingredients
   const ae = getAllergenData(flavour);
@@ -505,7 +504,7 @@ export default function FlavourDetail() {
               >
                 {t('flavourDetail.checkoutNow', 'Order & Checkout')}
               </Link>
-            </div> : <p className="text-sm text-[#E6C587]/80">{unavailableText[dbLang]}</p>}
+            </div> : <p className="text-sm text-[#E6C587]/80">{CHORIZO_UNAVAILABLE_LABELS[dbLang]}</p>}
 
             {/* Informational Tabs: Allergens / Ingredients / Preparation */}
             <div className="rounded-2xl border border-[#E6C587]/20 bg-[#160004]/80 overflow-hidden mt-2">

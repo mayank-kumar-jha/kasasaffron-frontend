@@ -9,7 +9,7 @@ import SkeletonPage from './components/SkeletonPage';
 import SEO from './components/SEO';
 import { FLAVOUR_IMAGES, getFlavourImage, getFlavourCardNumber } from './utils/flavourImages';
 import { getFlavourSlug } from './data/flavoursData';
-import { CHORIZO_ALLERGENS, CHORIZO_INGREDIENTS, hasNewFlavourBadge, isChorizoFlavour, withChorizoFlavour } from './data/chorizoFlavour';
+import { CHORIZO_ALLERGENS, CHORIZO_INGREDIENTS, CHORIZO_UNAVAILABLE_LABELS, canOrderChorizo, hasNewFlavourBadge, isChorizoFlavour, withChorizoFlavour } from './data/chorizoFlavour';
 import NewFlavourBadge from './components/NewFlavourBadge';
 
 const FLAVOURS = [
@@ -605,7 +605,8 @@ export default function Flavours({ isPreloading = false }) {
 
   const { addToCart } = useCart();
   const { flavours, isDataLoading, isFlavoursLoading } = useAdmin();
-  const rawFlavours = withChorizoFlavour(flavours && flavours.length > 0 ? flavours : FLAVOURS, import.meta.env.DEV);
+  const rawFlavours = withChorizoFlavour(flavours && flavours.length > 0 ? flavours : FLAVOURS);
+  const chorizoAvailable = canOrderChorizo(flavours, import.meta.env.DEV);
   const displayFlavours = rawFlavours.map(f => ({
     ...f,
     image: getFlavourImage(f),
@@ -1000,7 +1001,9 @@ export default function Flavours({ isPreloading = false }) {
                     }}
                     className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full border border-[#E6C587]/40 bg-[#E6C587]/10 text-[#E6C587] text-[11px] font-bold uppercase tracking-widest shadow-lg hover:bg-[#E6C587]/20 transition-colors active:scale-95 backdrop-blur-sm"
                   >
-                    {t('flavoursPage.addToOrder', 'Add to Order')}
+                    {isChorizoFlavour(displayFlavours[activeIndex]) && !chorizoAvailable
+                      ? ({ en: 'View details', es: 'Ver detalles', ca: 'Veure detalls' }[dbLang] || 'View details')
+                      : t('flavoursPage.addToOrder', 'Add to Order')}
                     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
                   </button>
                 </div>
@@ -1014,6 +1017,8 @@ export default function Flavours({ isPreloading = false }) {
       {/* ══ EXPANDED CARD MODAL ══ */}
       <AnimatePresence>
         {expandedCard && (() => {
+          const card = isChorizoFlavour(expandedCard) ? (displayFlavours.find(isChorizoFlavour) || expandedCard) : expandedCard;
+          const canOrder = !isChorizoFlavour(card) || chorizoAvailable;
           const handcraftedText = {
             en: "Handcrafted with Care",
             es: "Elaborado a Mano con Cuidado",
@@ -1087,27 +1092,35 @@ export default function Flavours({ isPreloading = false }) {
             },
           };
 
-          const ae = getAllergenData(expandedCard);
+          const ae = getAllergenData(card);
           const containsList = ae ? (ae.contains[dbLang] || ae.contains.en || []) : [];
           const tracesList = ae ? (ae.traces[dbLang] || ae.traces.en || []) : [];
           
-          const ingData = getIngredientsData(expandedCard);
+          const ingData = getIngredientsData(card);
           const ingHtml = ingData ? (ingData.ingredients[dbLang] || ingData.ingredients.en || '') : '';
           const prepText = PREP_DATA.prep[dbLang] || PREP_DATA.prep.en;
           const consText = PREP_DATA.cons[dbLang] || PREP_DATA.cons.en;
           const qtyObj = PREP_DATA.qty[selectedSize] || PREP_DATA.qty['500g'];
           const qtyText = qtyObj[dbLang] || qtyObj.en;
 
-          const cardName = typeof expandedCard.name === 'object' && expandedCard.name !== null
-            ? (expandedCard.name[dbLang] || expandedCard.name.en || expandedCard.name.es || '')
-            : expandedCard.name;
-          const cardTagline = typeof expandedCard.tagline === 'object' && expandedCard.tagline !== null
-            ? (expandedCard.tagline[dbLang] || expandedCard.tagline.en || '')
-            : expandedCard.tagline;
-          const cardDesc = typeof expandedCard.description === 'object' && expandedCard.description !== null
-            ? (expandedCard.description[dbLang] || expandedCard.description.en || '')
-            : expandedCard.description;
-          const price = selectedSize === '500g' ? expandedCard.price500g || 12 : expandedCard.price1kg || 20;
+          const cardName = typeof card.name === 'object' && card.name !== null
+            ? (card.name[dbLang] || card.name.en || card.name.es || '')
+            : card.name;
+          const cardTagline = typeof card.tagline === 'object' && card.tagline !== null
+            ? (card.tagline[dbLang] || card.tagline.en || '')
+            : card.tagline;
+          const cardDesc = typeof card.description === 'object' && card.description !== null
+            ? (card.description[dbLang] || card.description.en || '')
+            : card.description;
+          const price = selectedSize === '500g' ? card.price500g || 12 : card.price1kg || 20;
+          const handleAddToCart = () => {
+            if (!canOrder) return;
+            addToCart({ id: card.id, name: cardName, image: card.image, size: selectedSize, price, quantity: selectedQuantity });
+            setExpandedCard(null);
+          };
+          const orderButtonLabel = canOrder
+            ? (modalI18n.addToCart[dbLang] || modalI18n.addToCart.en)
+            : (CHORIZO_UNAVAILABLE_LABELS[dbLang] || CHORIZO_UNAVAILABLE_LABELS.en);
 
           return (
             <div key="modal" className="fixed inset-0 z-[1000] flex items-end md:items-center justify-center p-0 md:p-6">
@@ -1125,10 +1138,10 @@ export default function Flavours({ isPreloading = false }) {
                     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
                   </button>
                   <div className="relative w-full shrink-0" style={{ height: '40vw', maxHeight: '170px', minHeight: '110px' }}>
-                    <img src={expandedCard.image} alt={cardName} className="w-full h-full object-cover" />
+                    <img src={card.image} alt={cardName} className="w-full h-full object-cover" />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#08000f] via-[#08000f]/20 to-transparent" />
                     <div className="absolute bottom-0 left-0 px-5 pb-3">
-                      <NewFlavourBadge flavour={expandedCard} lang={lang} compact className="mb-1.5" />
+                      <NewFlavourBadge flavour={card} lang={lang} compact className="mb-1.5" />
                       <p className="text-[7px] tracking-[0.3em] text-[#E6C587]/55 uppercase font-bold mb-0.5">{cardTagline}</p>
                       <h3 className="text-2xl font-serif text-[#E6C587] leading-tight">{cardName}</h3>
                     </div>
@@ -1247,9 +1260,9 @@ export default function Flavours({ isPreloading = false }) {
                         <p className="text-[7px] font-bold text-[#E6C587]/35 uppercase tracking-widest mb-0.5">{modalI18n.total[dbLang] || modalI18n.total.en}</p>
                         <span className="text-[1.6rem] font-serif text-[#E6C587] leading-none">€{(price * selectedQuantity).toFixed(2)}</span>
                       </div>
-                      <button onClick={() => { addToCart({ id: expandedCard.id, name: cardName, image: expandedCard.image, size: selectedSize, price, quantity: selectedQuantity }); setExpandedCard(null); }}
-                        className="flex-1 max-w-[175px] py-3 bg-[#E6C587] text-[#140003] text-[10.5px] font-bold tracking-widest uppercase rounded-full shadow-[0_4px_20px_rgba(230,197,135,0.25)] active:scale-95 transition-transform flex items-center justify-center gap-2">
-                        {modalI18n.addToCart[dbLang] || modalI18n.addToCart.en}
+                      <button onClick={handleAddToCart} disabled={!canOrder}
+                        className="flex-1 max-w-[175px] py-3 bg-[#E6C587] text-[#140003] text-[10.5px] font-bold tracking-widest uppercase rounded-full shadow-[0_4px_20px_rgba(230,197,135,0.25)] active:scale-95 transition-transform flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed">
+                        {orderButtonLabel}
                         <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
                       </button>
                     </div>
@@ -1264,7 +1277,7 @@ export default function Flavours({ isPreloading = false }) {
                   style={{ height: 'min(90vh, 720px)' }} onClick={e => e.stopPropagation()}>
                   {/* Left: image */}
                   <div className="relative w-[36%] shrink-0 overflow-hidden rounded-l-[1.75rem]">
-                    <img src={expandedCard.image} alt={cardName} className="absolute inset-0 w-full h-full object-cover hover:scale-105 transition-transform duration-700 ease-out" />
+                    <img src={card.image} alt={cardName} className="absolute inset-0 w-full h-full object-cover hover:scale-105 transition-transform duration-700 ease-out" />
                     <div className="absolute inset-0 bg-gradient-to-r from-transparent to-[#fdfaf5]/10" />
                     <div className="absolute bottom-6 left-6 px-4 py-2 bg-black/40 backdrop-blur-md border border-white/20 rounded-xl shadow-[0_8px_30px_rgba(0,0,0,0.5)] flex items-center gap-2">
                       <svg className="w-4 h-4 text-[#E6C587]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}><path strokeLinecap="round" strokeLinejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" /></svg>
@@ -1280,7 +1293,7 @@ export default function Flavours({ isPreloading = false }) {
 
                     {/* Title Header */}
                     <div className="px-7 pt-6 pb-3 shrink-0 border-b border-[#2c0107]/8 pr-16">
-                      <NewFlavourBadge flavour={expandedCard} lang={lang} compact className="mb-2" />
+                      <NewFlavourBadge flavour={card} lang={lang} compact className="mb-2" />
                       <p className="text-[8px] tracking-[0.25em] font-extrabold text-[#BD561A] uppercase mb-1">{cardTagline}</p>
                       <h3 className="text-2xl font-serif text-[#2c0107] leading-tight mb-1">{cardName}</h3>
                       <p className="text-[#2c0107]/65 text-xs leading-relaxed">{cardDesc}</p>
@@ -1406,9 +1419,9 @@ export default function Flavours({ isPreloading = false }) {
                           <p className="text-[7.5px] font-bold text-[#2c0107]/35 uppercase tracking-widest mb-0.5">{modalI18n.total[dbLang] || modalI18n.total.en}</p>
                           <span className="text-[1.8rem] font-serif text-[#140003] leading-none">€{(price * selectedQuantity).toFixed(2)}</span>
                         </div>
-                        <button onClick={() => { addToCart({ id: expandedCard.id, name: cardName, image: expandedCard.image, size: selectedSize, price, quantity: selectedQuantity }); setExpandedCard(null); }}
-                          className="group relative px-7 py-3 bg-[#2c0107] text-[#E6C587] text-[11px] font-bold tracking-[0.18em] uppercase rounded-xl overflow-hidden shadow-[0_8px_22px_rgba(44,1,7,0.25)] hover:shadow-[0_12px_30px_rgba(44,1,7,0.35)] transition-all duration-200 hover:-translate-y-0.5 flex items-center gap-2.5">
-                          <span className="relative z-10">{modalI18n.addToCart[dbLang] || modalI18n.addToCart.en}</span>
+                        <button onClick={handleAddToCart} disabled={!canOrder}
+                          className="group relative px-7 py-3 bg-[#2c0107] text-[#E6C587] text-[11px] font-bold tracking-[0.18em] uppercase rounded-xl overflow-hidden shadow-[0_8px_22px_rgba(44,1,7,0.25)] hover:shadow-[0_12px_30px_rgba(44,1,7,0.35)] transition-all duration-200 hover:-translate-y-0.5 flex items-center gap-2.5 disabled:opacity-60 disabled:cursor-not-allowed">
+                          <span className="relative z-10">{orderButtonLabel}</span>
                           <svg className="w-4 h-4 relative z-10 group-hover:translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
                           <div className="absolute inset-0 bg-gradient-to-r from-[#4a020d] to-[#1a0003] opacity-0 group-hover:opacity-100 transition-opacity duration-250" />
                         </button>

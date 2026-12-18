@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { motion, useScroll, useTransform, useInView } from 'framer-motion';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import SEO from './components/SEO';
 import api from './api/client.js';
 import { getCurrentUserLocal } from './api/auth.service';
@@ -13,6 +13,7 @@ gsap.registerPlugin(ScrollTrigger);
 import { FLAVOURS, BENEFITS, PARTNERS, STATS, PROCESS } from './data/b2bData';
 import { getFlavourImage, getFlavourCardNumber } from './utils/flavourImages';
 import { isChorizoFlavour, withChorizoFlavour } from './data/chorizoFlavour';
+import { getFlavourSlug } from './data/flavoursData';
 import NewFlavourBadge from './components/NewFlavourBadge';
 import AnimatedNumber from './components/B2b/AnimatedNumber';
 import BenefitIcon from './components/B2b/BenefitIcon';
@@ -38,7 +39,7 @@ export default function B2b() {
       ? { title: 'Croquetes gourmet per a restaurants i càtering a Barcelona', description: 'A Kasa Saffron preparem croquetes gourmet a Barcelona per a restaurants, hotels i serveis de càtering. Explica’ns què necessita el teu negoci i parlem de com podem col·laborar.' }
       : { title: 'Gourmet Croquettes for Restaurants & Catering in Barcelona', description: 'At Kasa Saffron, we make gourmet croquettes in Barcelona for restaurants, hotels and catering teams. Tell us what your kitchen needs and let’s talk about working together.' };
 
-  const displayFlavours = withChorizoFlavour(adminFlavours.length > 0 ? adminFlavours : FLAVOURS, import.meta.env.DEV);
+  const displayFlavours = withChorizoFlavour(adminFlavours.length > 0 ? adminFlavours : FLAVOURS);
 
   const flavours = displayFlavours.map((f, i) => {
     const translationIndex = getFlavourCardNumber(f, i) - 1;
@@ -779,6 +780,7 @@ export default function B2b() {
               >
                 <NewFlavourBadge flavour={flavour} lang={seoLang} className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 z-20" />
                 <div className="relative bg-[#1c0005] border border-[#E6C587]/15 rounded-2xl overflow-hidden hover:border-[#E6C587]/45 hover:shadow-[0_15px_40px_rgba(0,0,0,0.5)] transition-all duration-500">
+                  {isChorizoFlavour(flavour) && <Link to={`/flavours/${getFlavourSlug(flavour, seoLang)}`} aria-label={flavour.name} className="absolute inset-0 z-10 rounded-2xl focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#E6C587]" />}
                   {/* Image */}
                   <div className="relative h-[160px] md:h-[180px] overflow-hidden">
                     <img

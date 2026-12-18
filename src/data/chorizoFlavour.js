@@ -99,11 +99,22 @@ export function hasNewFlavourBadge(flavour, now = Date.now()) {
   return isChorizoFlavour(flavour) && now < Date.parse('2027-02-28T00:00:00+01:00');
 }
 
-// A local preview can use the sample product, but production needs its CMS ID.
-export function withChorizoFlavour(flavours, includePreview = false) {
+export const CHORIZO_UNAVAILABLE_LABELS = {
+  en: 'Currently unavailable',
+  es: 'No disponible actualmente',
+  ca: 'No disponible actualment',
+};
+
+export function canOrderChorizo(flavours, allowPreview = false) {
+  const existing = flavours.find(isChorizoFlavour);
+  return existing ? Boolean(existing.id && (!existing.status || existing.status === 'ACTIVE')) : allowPreview;
+}
+
+// Show the launch card before CMS registration, and use the CMS product when available.
+export function withChorizoFlavour(flavours) {
   const existing = flavours.find(isChorizoFlavour);
   const otherFlavours = flavours.filter(flavour => !isChorizoFlavour(flavour));
-  if ((!existing && !includePreview) || (existing?.status && existing.status !== 'ACTIVE')) return otherFlavours;
+  if (existing?.status && existing.status !== 'ACTIVE') return otherFlavours;
   const image = existing?.image || CHORIZO_FLAVOUR.image;
   const isLaunchImage = image === CHORIZO_FLAVOUR.image || image === `https://www.kasasaffron.com${CHORIZO_FLAVOUR.image}`;
   const chorizo = {
