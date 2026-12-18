@@ -156,7 +156,7 @@ function AdminSection() {
   );
 }
 
-function AppContent() {
+function AppContent({ isPreloading }) {
   const { isDataLoading } = useAdmin();
   const location = useLocation();
   const isAuthPage = location.pathname === '/auth';
@@ -211,10 +211,10 @@ function AppContent() {
       <Suspense fallback={<SkeletonPage />}>
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/flavours" element={<Flavours />} />
+          <Route path="/flavours" element={<Flavours isPreloading={isPreloading} />} />
           <Route path="/flavours/:slug" element={<FlavourDetail />} />
           <Route path="/:lang/flavours/:slug" element={<FlavourDetail />} />
-          <Route path="/:lang/flavours" element={<Flavours />} />
+          <Route path="/:lang/flavours" element={<Flavours isPreloading={isPreloading} />} />
           <Route path="/gallery" element={<Gallery />} />
           <Route path="/b2b" element={<B2b />} />
           <Route path="/auth" element={<Signup />} />
@@ -252,7 +252,7 @@ export default function App() {
           <Suspense fallback={<SkeletonPage />}>
             <GlobalErrorBoundary>
               <Router>
-                <AppContent />
+                <AppContent isPreloading={loading} />
               </Router>
             </GlobalErrorBoundary>
           </Suspense>

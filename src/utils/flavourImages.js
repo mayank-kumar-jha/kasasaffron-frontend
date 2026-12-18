@@ -1,3 +1,5 @@
+import { CHORIZO_FLAVOUR, isChorizoFlavour } from '../data/chorizoFlavour.js';
+
 export const FLAVOUR_IMAGES = {
   jamon: '/assets/flavours/croquetas-jamon-iberico-kasa-saffron.webp',
   boletus: '/assets/flavours/croquetas-boletus-edulis-kasa-saffron.webp',
@@ -7,10 +9,12 @@ export const FLAVOUR_IMAGES = {
   espinaca: '/assets/flavours/croquetas-espinacas-tomate-seco-queso-emmental-kasa-saffron.webp',
   cocido: '/assets/flavours/croquetas-cocido-kasa-saffron.webp',
   rape: '/assets/flavours/croquetas-rape-gamba-kasa-saffron.webp',
+  chorizo: CHORIZO_FLAVOUR.image,
 };
 
-export const getFlavourImage = (flavour) => {
-  if (!flavour) return FLAVOUR_IMAGES.jamon;
+const getKnownFlavourImage = (flavour) => {
+  if (!flavour) return undefined;
+  if (isChorizoFlavour(flavour)) return FLAVOUR_IMAGES.chorizo;
   const str = `${flavour.slug || ''} ${flavour.spanishName || ''} ${typeof flavour.name === 'object' && flavour.name !== null ? Object.values(flavour.name).join(' ') : flavour.name || ''}`.toLowerCase();
   if (str.includes('jamon') || str.includes('jamón') || str.includes('ibérico') || str.includes('iberic') || str.includes('pernil')) return FLAVOUR_IMAGES.jamon;
   if (str.includes('boletus') || str.includes('edulis') || str.includes('ceps') || str.includes('mushroom')) return FLAVOUR_IMAGES.boletus;
@@ -20,5 +24,14 @@ export const getFlavourImage = (flavour) => {
   if (str.includes('espinac') || str.includes('spinach') || str.includes('edam') || str.includes('emmental')) return FLAVOUR_IMAGES.espinaca;
   if (str.includes('cocido') || str.includes("d'olla") || str.includes('stew')) return FLAVOUR_IMAGES.cocido;
   if (str.includes('rape') || str.includes('rap ') || str.includes('gamba') || str.includes('shrimp') || str.includes('monkfish')) return FLAVOUR_IMAGES.rape;
-  return flavour.image && flavour.image.startsWith('/') ? flavour.image : FLAVOUR_IMAGES.jamon;
+};
+
+export const getFlavourImage = (flavour) => {
+  if (isChorizoFlavour(flavour) && flavour.image) return flavour.image;
+  return getKnownFlavourImage(flavour) || (flavour?.image?.startsWith('/') ? flavour.image : FLAVOUR_IMAGES.jamon);
+};
+
+export const getFlavourCardNumber = (flavour, index) => {
+  const knownIndex = Object.values(FLAVOUR_IMAGES).indexOf(getKnownFlavourImage(flavour));
+  return knownIndex >= 0 ? knownIndex + 1 : (Number.isInteger(flavour.id) ? flavour.id : index + 1);
 };

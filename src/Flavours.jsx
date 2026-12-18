@@ -7,8 +7,10 @@ import { useAdmin } from './context/AdminContext';
 import { getCurrentUserLocal } from './api/auth.service';
 import SkeletonPage from './components/SkeletonPage';
 import SEO from './components/SEO';
-import { FLAVOUR_IMAGES, getFlavourImage } from './utils/flavourImages';
+import { FLAVOUR_IMAGES, getFlavourImage, getFlavourCardNumber } from './utils/flavourImages';
 import { getFlavourSlug } from './data/flavoursData';
+import { CHORIZO_ALLERGENS, CHORIZO_INGREDIENTS, hasNewFlavourBadge, isChorizoFlavour, withChorizoFlavour } from './data/chorizoFlavour';
+import NewFlavourBadge from './components/NewFlavourBadge';
 
 const FLAVOURS = [
   { 
@@ -112,6 +114,7 @@ const FLAVOURS = [
 /* â”€â”€â”€ Allergen data per flavour â€” matched by name keyword â”€â”€â”€ */
 /* ─── Allergen data per flavour according to ASPB table ─── */
 const ALLERGEN_DATA = [
+  CHORIZO_ALLERGENS,
   {
     keywords: ['cod', 'bacalao', 'bacallà'],
     contains: {
@@ -246,6 +249,7 @@ const PREP_DATA = {
 
 /* ─── Full Certified Ingredient Lists (with compound brackets & HTML <strong> for allergens) ─── */
 const INGREDIENTS_DATA = [
+  CHORIZO_INGREDIENTS,
   {
     keywords: ['cod', 'bacalao', 'bacallà'],
     ingredients: {
@@ -503,10 +507,13 @@ const MobileCard = React.memo(function MobileCard({ flavour, index, isActive, di
   const tagline = typeof flavour.tagline === 'object' && flavour.tagline !== null ? (flavour.tagline[dbLang] || flavour.tagline.en || flavour.tagline.es) : flavour.tagline;
   const description = typeof flavour.description === 'object' && flavour.description !== null ? (flavour.description[dbLang] || flavour.description.en || flavour.description.es) : flavour.description;
 
-  const displayName = name || t(`flavoursPage.items.${index}.name`);
-  const displayTagline = tagline || t(`flavoursPage.items.${index}.tagline`);
-  const displayDescription = description || t(`flavoursPage.items.${index}.description`);
+  const translationIndex = getFlavourCardNumber(flavour, index) - 1;
+  const displayName = name || t(`flavoursPage.items.${translationIndex}.name`);
+  const displayTagline = tagline || t(`flavoursPage.items.${translationIndex}.tagline`);
+  const displayDescription = description || t(`flavoursPage.items.${translationIndex}.description`);
   const absDiff = Math.abs(diff);
+  const isChorizo = isChorizoFlavour(flavour);
+  const isNew = hasNewFlavourBadge(flavour);
 
   const offsetPct = diff * 90;
   const scale = isActive ? 1 : 0.80;
@@ -527,6 +534,7 @@ const MobileCard = React.memo(function MobileCard({ flavour, index, isActive, di
       }}
       className="cursor-pointer"
     >
+      <NewFlavourBadge flavour={flavour} lang={lang} className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 z-20" />
       <div
         className={`relative rounded-2xl overflow-hidden shadow-2xl border ${isActive ? 'border-[#E6C587]/60 shadow-[0_8px_30px_rgba(44,1,7,0.35)]' : 'border-[#E6C587]/15'}`}
         style={{ background: 'linear-gradient(160deg,#2c0107 55%,#1a0003)' }}
@@ -542,7 +550,7 @@ const MobileCard = React.memo(function MobileCard({ flavour, index, isActive, di
         </svg>
 
         {/* Tagline header */}
-        <div className="px-3 pt-3 pb-2 border-b border-[#E6C587]/10 flex items-center justify-between relative z-10">
+        <div className={`px-3 ${isNew ? 'pt-6' : 'pt-3'} pb-2 border-b border-[#E6C587]/10 flex items-center justify-between relative z-10`}>
           <span className="text-[7px] tracking-[0.2em] font-bold text-[#E6C587]/70 uppercase">{displayTagline}</span>
           <svg className="w-3.5 h-3.5 text-[#E6C587] opacity-60 shrink-0" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round">
             <path d="M10 18 L10 6"/><path d="M10 6 C8 4 5 1.5 4 1"/><path d="M10 6 C12 4 15 1.5 16 1"/>
@@ -553,7 +561,7 @@ const MobileCard = React.memo(function MobileCard({ flavour, index, isActive, di
         {/* Full image â€” large & beautiful */}
         <div className="relative w-full overflow-hidden" style={{ height: '155px' }}>
           <img
-            src={flavour.image}
+            src={flavour.cardImage || flavour.image}
             alt={displayName}
             loading="lazy"
             decoding="async"
@@ -572,9 +580,10 @@ const MobileCard = React.memo(function MobileCard({ flavour, index, isActive, di
             <svg viewBox="0 0 10 10" className="w-1.5 h-1.5 text-[#E6C587] opacity-60" fill="currentColor"><polygon points="5,0 10,5 5,10 0,5"/></svg>
             <div className="h-px flex-1 bg-gradient-to-l from-transparent to-[#E6C587]/40"/>
           </div>
-          <p className="text-[8px] font-serif italic text-[#E6C587]/80 tracking-wider mb-0.5">{flavour.spanishName}</p>
+          <p className="text-[8px] font-serif italic text-[#E6C587]/80 tracking-wider mb-0.5">{isChorizo ? displayName : flavour.spanishName}</p>
           <h3 className="text-[11px] font-bold text-white font-serif leading-snug tracking-wide">{displayName}</h3>
-          <p className="text-[6px] text-[#E6C587]/30 font-bold tracking-widest uppercase mt-1.5">Kasa Saffron Â· #{flavour.id}</p>
+          {isChorizo && <p className="text-[8px] leading-snug text-[#f6e5dd]/75 mt-1">{displayDescription}</p>}
+          <p className="text-[6px] text-[#E6C587]/30 font-bold tracking-widest uppercase mt-1.5">Kasa Saffron · #{getFlavourCardNumber(flavour, index)}</p>
         </div>
       </div>
     </div>
@@ -584,7 +593,7 @@ const MobileCard = React.memo(function MobileCard({ flavour, index, isActive, di
 /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
    MAIN COMPONENT
 â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
-export default function Flavours() {
+export default function Flavours({ isPreloading = false }) {
   const { t, i18n } = useTranslation();
   const lang = (i18n.language || 'en').split('-')[0];
   const dbLang = lang === 'cat' ? 'ca' : lang;
@@ -595,8 +604,8 @@ export default function Flavours() {
       : { title: 'Artisan Gourmet Croquettes in Barcelona', description: 'Explore Kasa Saffron’s range of gourmet croquettes, made in Barcelona with carefully selected ingredients and recipes inspired by Spanish food. Find flavours for your menu.' };
 
   const { addToCart } = useCart();
-  const { flavours, isDataLoading } = useAdmin();
-  const rawFlavours = flavours && flavours.length > 0 ? flavours : FLAVOURS;
+  const { flavours, isDataLoading, isFlavoursLoading } = useAdmin();
+  const rawFlavours = withChorizoFlavour(flavours && flavours.length > 0 ? flavours : FLAVOURS, import.meta.env.DEV);
   const displayFlavours = rawFlavours.map(f => ({
     ...f,
     image: getFlavourImage(f),
@@ -648,13 +657,14 @@ export default function Flavours() {
     setActiveIndex((prev) => (prev === displayFlavours.length - 1 ? 0 : prev + 1));
   }, [displayFlavours.length]);
 
+  const isNewActiveCard = hasNewFlavourBadge(displayFlavours[activeIndex]);
   useEffect(() => {
-    if (isCarouselHovered || expandedCard || displayFlavours.length === 0) return;
-    const timer = setInterval(() => {
+    if (isPreloading || isDataLoading || isFlavoursLoading || isCarouselHovered || expandedCard || displayFlavours.length === 0) return;
+    const timer = setTimeout(() => {
       setActiveIndex((prev) => (prev === displayFlavours.length - 1 ? 0 : prev + 1));
-    }, 3000);
-    return () => clearInterval(timer);
-  }, [isCarouselHovered, expandedCard, displayFlavours.length]);
+    }, isNewActiveCard ? 6000 : 3000);
+    return () => clearTimeout(timer);
+  }, [activeIndex, isPreloading, isDataLoading, isFlavoursLoading, isCarouselHovered, expandedCard, displayFlavours.length, isNewActiveCard]);
 
   const handleCardClick = (index) => {
     if (index === activeIndex) {
@@ -748,7 +758,7 @@ export default function Flavours() {
             {isMobile ? (
               <div
                 className="relative w-full flex items-center justify-center select-none overflow-hidden"
-                style={{ height: '310px' }}
+                style={{ height: displayFlavours.some(isChorizoFlavour) ? '350px' : '310px' }}
                 onTouchStart={onTouchStart}
                 onTouchEnd={onTouchEnd}
               >
@@ -785,9 +795,12 @@ export default function Flavours() {
                   const taglineStr = taglineObj ? (taglineObj[dbLang] || taglineObj.en || taglineObj.es) : flavour.tagline;
                   const descStr = descObj ? (descObj[dbLang] || descObj.en || descObj.es) : flavour.description;
 
-                  const displayName = nameStr || t(`flavoursPage.items.${index}.name`);
-                  const displayTagline = taglineStr || t(`flavoursPage.items.${index}.tagline`);
-                  const displayDescription = descStr || t(`flavoursPage.items.${index}.description`);
+                  const translationIndex = getFlavourCardNumber(flavour, index) - 1;
+                  const displayName = nameStr || t(`flavoursPage.items.${translationIndex}.name`);
+                  const displayTagline = taglineStr || t(`flavoursPage.items.${translationIndex}.tagline`);
+                  const displayDescription = descStr || t(`flavoursPage.items.${translationIndex}.description`);
+                  const isChorizo = isChorizoFlavour(flavour);
+                  const isNew = hasNewFlavourBadge(flavour);
 
                   return (
                     <motion.div
@@ -816,6 +829,7 @@ export default function Flavours() {
                       onMouseLeave={() => { setIsCarouselHovered(false); setFlippedCard(null); }}
                       className={`border rounded-2xl shadow-2xl cursor-pointer relative ${isActive ? 'border-[#E6C587] shadow-[0_0_40px_rgba(230,197,135,0.2)]' : 'border-[#E6C587]/15'}`}
                     >
+                      <NewFlavourBadge flavour={flavour} lang={lang} className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 z-30" />
                       <div className={`flip-card-inner rounded-2xl h-full w-full${isFlipped ? ' is-flipped' : ''}`}>
                         {/* FRONT FACE */}
                         <div className="flip-face rounded-2xl bg-[#2c0107] p-3 md:p-4 flex flex-col justify-between h-full w-full absolute top-0 left-0 overflow-hidden">
@@ -846,7 +860,7 @@ export default function Flavours() {
                             <rect x="4" y="4" width="4" height="4" rx="0.2" transform="rotate(45 6 6)" fill="currentColor" opacity="0.4"/>
                           </svg>
 
-                          <div className="flex justify-between items-center mb-2 border-b border-[#E6C587]/10 pb-1.5 relative z-10">
+                          <div className={`flex justify-between items-center mb-2 border-b border-[#E6C587]/10 pb-1.5 relative z-10 ${isNew ? 'mt-2' : ''}`}>
                             <span className="text-[7px] md:text-[8px] tracking-[0.25em] font-extrabold text-[#E6C587]/70 uppercase font-sans">{displayTagline}</span>
                             {/* Premium saffron stamen SVG */}
                             <svg className="w-3.5 h-3.5 text-[#E6C587] opacity-60" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round">
@@ -859,12 +873,12 @@ export default function Flavours() {
                             </svg>
                           </div>
 
-                          <div className="flex-1 flex items-center justify-center my-1 relative z-10">
+                          <div className={`flex-1 flex items-center justify-center relative z-10 ${isChorizo ? 'my-0' : 'my-1'}`}>
                             <div className="relative inline-flex items-center justify-center">
                               {/* Spinning dashed orbit ring */}
                               <motion.svg
                                 className="absolute text-[#E6C587] opacity-20 pointer-events-none"
-                                style={{ width: isTablet ? 116 : 132, height: isTablet ? 116 : 132 }}
+                                style={{ width: isChorizo ? (isTablet ? 100 : 112) : (isTablet ? 116 : 132), height: isChorizo ? (isTablet ? 100 : 112) : (isTablet ? 116 : 132) }}
                                 animate={{ rotate: 360 }}
                                 transition={{ repeat: Infinity, duration: 30, ease: 'linear' }}
                                 viewBox="0 0 100 100" fill="none"
@@ -879,8 +893,8 @@ export default function Flavours() {
                               <svg className="absolute text-[#E6C587] opacity-50 pointer-events-none w-2 h-2" style={{ left: '-3px', top: '50%', transform: 'translateY(-50%)' }} viewBox="0 0 8 8"><rect x="1" y="1" width="6" height="6" transform="rotate(45 4 4)" fill="currentColor"/></svg>
 
                               <div className="relative p-1 rounded-full border border-[#E6C587]/25 bg-[#2c0107]">
-                                <div className="w-20 h-20 md:w-24 md:h-24 rounded-full overflow-hidden border border-[#E6C587] shadow-md bg-[#1c0004]">
-                                  <img src={flavour.image} alt={flavour.name} loading="lazy" className="w-full h-full object-cover select-none" />
+                                <div className={`${isChorizo ? 'w-[74px] h-[74px] md:w-[84px] md:h-[84px]' : 'w-20 h-20 md:w-24 md:h-24'} rounded-full overflow-hidden border border-[#E6C587] shadow-md bg-[#1c0004]`}>
+                                  <img src={flavour.cardImage || flavour.image} alt={displayName} loading="lazy" className="w-full h-full object-cover select-none" />
                                 </div>
                               </div>
                             </div>
@@ -888,7 +902,7 @@ export default function Flavours() {
 
                           <div className="text-center relative z-10">
                             {/* Ornamental divider */}
-                            <div className="flex items-center justify-center gap-1.5 mb-1.5">
+                            <div className={`flex items-center justify-center gap-1.5 ${isChorizo ? 'mb-0.5' : 'mb-1.5'}`}>
                               <svg className="w-6 h-[6px] text-[#E6C587] opacity-40" viewBox="0 0 24 6" fill="none">
                                 <path d="M0 3 L8 3" stroke="currentColor" strokeWidth="0.8"/>
                                 <polygon points="10,1 14,3 10,5" fill="currentColor" opacity="0.6"/>
@@ -901,8 +915,9 @@ export default function Flavours() {
                                 <path d="M16 3 L24 3" stroke="currentColor" strokeWidth="0.8"/>
                               </svg>
                             </div>
-                            <span className="text-[9px] sm:text-[10px] font-serif italic text-[#E6C587]/90 tracking-wide font-light block mb-1">{flavour.spanishName || t(`flavoursPage.items.${index}.spanishName`)}</span>
+                            <span className="text-[9px] sm:text-[10px] font-serif italic text-[#E6C587]/90 tracking-wide font-light block mb-1">{isChorizo ? displayName : (flavour.spanishName || t(`flavoursPage.items.${translationIndex}.spanishName`))}</span>
                             <h3 className="text-sm sm:text-base font-bold text-white font-serif tracking-wide text-center leading-tight">{displayName}</h3>
+                            {isChorizo && <p className="mt-1 text-[8px] md:text-[9px] text-[#f6e5dd]/85 leading-tight">{displayDescription}</p>}
                           </div>
 
                           <div className="mt-1.5 flex justify-between items-center text-[6px] font-bold tracking-widest text-[#E6C587]/30 font-sans uppercase relative z-10">
@@ -913,14 +928,14 @@ export default function Flavours() {
                               <path d="M7 5 L13 5"/>
                               <circle cx="10" cy="5" r="0.8" fill="currentColor"/>
                             </svg>
-                            <span>#{flavour.id}</span>
+                            <span>#{getFlavourCardNumber(flavour, index)}</span>
                           </div>
                         </div>
 
                         {/* BACK FACE */}
                         <div className="flip-face flip-face-back rounded-2xl bg-[#140003] flex flex-col overflow-hidden h-full w-full absolute top-0 left-0">
                           <div className="w-full h-[50%] relative shrink-0">
-                            <img src={flavour.image} alt={displayName} loading="lazy" className="w-full h-full object-cover" />
+                            <img src={flavour.cardImage || flavour.image} alt={displayName} loading="lazy" className="w-full h-full object-cover" />
                             <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[#140003] opacity-90" />
                           </div>
                           <div className="flex-1 p-3 flex flex-col items-center justify-center text-center border-t border-[#E6C587]/15">
@@ -972,10 +987,10 @@ export default function Flavours() {
                     {displayFlavours[activeIndex].spanishName}
                   </p>
                   <h2 className="text-lg font-serif text-[#E6C587] tracking-wide leading-snug mb-1" style={{ fontFamily: "'Cinzel', serif" }}>
-                    {typeof displayFlavours[activeIndex].name === 'object' && displayFlavours[activeIndex].name !== null ? (displayFlavours[activeIndex].name[dbLang] || displayFlavours[activeIndex].name.en || displayFlavours[activeIndex].name.es) : (displayFlavours[activeIndex].name || t(`flavoursPage.items.${activeIndex}.name`))}
+                    {typeof displayFlavours[activeIndex].name === 'object' && displayFlavours[activeIndex].name !== null ? (displayFlavours[activeIndex].name[dbLang] || displayFlavours[activeIndex].name.en || displayFlavours[activeIndex].name.es) : (displayFlavours[activeIndex].name || t(`flavoursPage.items.${getFlavourCardNumber(displayFlavours[activeIndex], activeIndex) - 1}.name`))}
                   </h2>
                   <p className="text-[11px] text-white/50 font-sans leading-relaxed mb-4 line-clamp-2">
-                    {typeof displayFlavours[activeIndex].description === 'object' && displayFlavours[activeIndex].description !== null ? (displayFlavours[activeIndex].description[dbLang] || displayFlavours[activeIndex].description.en || displayFlavours[activeIndex].description.es) : (displayFlavours[activeIndex].description || t(`flavoursPage.items.${activeIndex}.description`))}
+                    {typeof displayFlavours[activeIndex].description === 'object' && displayFlavours[activeIndex].description !== null ? (displayFlavours[activeIndex].description[dbLang] || displayFlavours[activeIndex].description.en || displayFlavours[activeIndex].description.es) : (displayFlavours[activeIndex].description || t(`flavoursPage.items.${getFlavourCardNumber(displayFlavours[activeIndex], activeIndex) - 1}.description`))}
                   </p>
                   <button
                     onClick={() => {
@@ -1113,6 +1128,7 @@ export default function Flavours() {
                     <img src={expandedCard.image} alt={cardName} className="w-full h-full object-cover" />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#08000f] via-[#08000f]/20 to-transparent" />
                     <div className="absolute bottom-0 left-0 px-5 pb-3">
+                      <NewFlavourBadge flavour={expandedCard} lang={lang} compact className="mb-1.5" />
                       <p className="text-[7px] tracking-[0.3em] text-[#E6C587]/55 uppercase font-bold mb-0.5">{cardTagline}</p>
                       <h3 className="text-2xl font-serif text-[#E6C587] leading-tight">{cardName}</h3>
                     </div>
@@ -1264,6 +1280,7 @@ export default function Flavours() {
 
                     {/* Title Header */}
                     <div className="px-7 pt-6 pb-3 shrink-0 border-b border-[#2c0107]/8 pr-16">
+                      <NewFlavourBadge flavour={expandedCard} lang={lang} compact className="mb-2" />
                       <p className="text-[8px] tracking-[0.25em] font-extrabold text-[#BD561A] uppercase mb-1">{cardTagline}</p>
                       <h3 className="text-2xl font-serif text-[#2c0107] leading-tight mb-1">{cardName}</h3>
                       <p className="text-[#2c0107]/65 text-xs leading-relaxed">{cardDesc}</p>

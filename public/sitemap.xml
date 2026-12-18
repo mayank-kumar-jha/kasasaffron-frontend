@@ -258,4 +258,32 @@
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
+  <!-- 9. Iberian Chorizo Croquettes -->
+  <url>
+    <loc>https://www.kasasaffron.com/flavours/iberian-chorizo-croquettes</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.kasasaffron.com/flavours/iberian-chorizo-croquettes"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.kasasaffron.com/flavours/croquetas-de-chorizo-iberico"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.kasasaffron.com/flavours/croquetes-de-xorico-iberic"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.kasasaffron.com/flavours/iberian-chorizo-croquettes"/>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://www.kasasaffron.com/flavours/croquetas-de-chorizo-iberico</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.kasasaffron.com/flavours/iberian-chorizo-croquettes"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.kasasaffron.com/flavours/croquetas-de-chorizo-iberico"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.kasasaffron.com/flavours/croquetes-de-xorico-iberic"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.kasasaffron.com/flavours/iberian-chorizo-croquettes"/>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://www.kasasaffron.com/flavours/croquetes-de-xorico-iberic</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.kasasaffron.com/flavours/iberian-chorizo-croquettes"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.kasasaffron.com/flavours/croquetas-de-chorizo-iberico"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.kasasaffron.com/flavours/croquetes-de-xorico-iberic"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.kasasaffron.com/flavours/iberian-chorizo-croquettes"/>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
 </urlset>

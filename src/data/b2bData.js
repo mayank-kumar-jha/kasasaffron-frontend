@@ -134,7 +134,7 @@ export const PARTNERS = [
 export const STATS = [
   { number: 5, suffix: "+", label: "Years of Craft" },
   { number: 50, suffix: "+", label: "Retail Partners" },
-  { number: 8, suffix: "", label: "Signature Flavours" },
+  { number: FLAVOURS.length, suffix: "", label: "Signature Flavours" },
   { number: 48, suffix: "h", label: "Delivery Window" },
 ];
 

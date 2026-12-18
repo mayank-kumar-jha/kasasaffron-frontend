@@ -4,6 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Helmet } from 'react-helmet-async';
 import { useCart } from './context/CartContext';
+import { useAdmin } from './context/AdminContext';
+import { isChorizoFlavour, withChorizoFlavour } from './data/chorizoFlavour';
+import NewFlavourBadge from './components/NewFlavourBadge';
 import {
   FLAVOURS,
   PREP_DATA,
@@ -93,6 +96,7 @@ export default function FlavourDetail() {
   const navigate = useNavigate();
   const { t, i18n } = useTranslation();
   const { addToCart } = useCart();
+  const { flavours: adminFlavours } = useAdmin();
 
   const [selectedSize, setSelectedSize] = useState('1kg');
   const [selectedQuantity, setSelectedQuantity] = useState(1);
@@ -100,7 +104,12 @@ export default function FlavourDetail() {
 
   // Lookup flavour by slug
   const result = useMemo(() => getFlavourBySlug(slug), [slug]);
-  const flavour = result?.flavour;
+  const cmsChorizo = adminFlavours.find(f => isChorizoFlavour(f) && (!f.status || f.status === 'ACTIVE'));
+  const chorizoAvailable = Boolean(cmsChorizo) || (import.meta.env.DEV && !adminFlavours.some(isChorizoFlavour));
+  const flavour = useMemo(() => {
+    if (isChorizoFlavour(result?.flavour) && cmsChorizo) return withChorizoFlavour([cmsChorizo])[0];
+    return result?.flavour;
+  }, [result, cmsChorizo]);
 
   // Active language is driven directly by i18n
   const currentLang = (i18n.language || 'en').split('-')[0];
@@ -155,6 +164,8 @@ export default function FlavourDetail() {
 
   const price = selectedSize === '500g' ? flavour.price500g : flavour.price1kg;
   const pieces = selectedSize === '500g' ? '15 pcs' : '30 pcs';
+  const canOrder = !isChorizoFlavour(flavour) || chorizoAvailable;
+  const unavailableText = { en: 'Currently unavailable', es: 'No disponible actualmente', ca: 'No disponible actualment' };
 
   // Allergens & Ingredients
   const ae = getAllergenData(flavour);
@@ -170,14 +181,14 @@ export default function FlavourDetail() {
   const qtyText = qtyObj[dbLang] || qtyObj.en;
 
   // Other flavours for navigation
-  const otherFlavours = FLAVOURS.filter(f => f.id !== flavour.id);
+  const otherFlavours = FLAVOURS.filter(f => f.id !== result.flavour.id && (!isChorizoFlavour(f) || chorizoAvailable));
 
   // SEO strings
   const seoTitle = flavour.seo?.title?.[dbLang] || `${flavourName} | Gourmet Croquettes | Kasa Saffron`;
   const seoDesc = flavour.seo?.description?.[dbLang] || flavourDesc;
   const seoKeywords = flavour.seo?.keywords?.[dbLang] || `${flavourName}, croquettes, tapas, barcelona`;
   const canonicalUrl = `https://www.kasasaffron.com/flavours/${getFlavourSlug(flavour, dbLang)}`;
-  const fullImageUrl = `https://www.kasasaffron.com${flavour.image}`;
+  const fullImageUrl = new URL(flavour.image, 'https://www.kasasaffron.com').href;
 
   // Structured Data (JSON-LD)
   const schemaData = {
@@ -197,7 +208,7 @@ export default function FlavourDetail() {
       "priceCurrency": "EUR",
       "price": price.toFixed(2),
       "priceValidUntil": "2027-12-31",
-      "availability": "https://schema.org/InStock",
+      "availability": canOrder ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
       "itemCondition": "https://schema.org/NewCondition",
       "seller": {
         "@type": "Organization",
@@ -233,6 +244,7 @@ export default function FlavourDetail() {
   };
 
   const handleAddToCart = () => {
+    if (!canOrder) return;
     addToCart({
       id: flavour.id,
       name: flavourName,
@@ -383,6 +395,7 @@ export default function FlavourDetail() {
           >
             {/* Title & Tagline */}
             <div className="border-b border-[#E6C587]/15 pb-6">
+              <NewFlavourBadge flavour={flavour} lang={dbLang} compact className="mb-2" />
               <span className="text-[11px] tracking-[0.25em] text-[#BD561A] font-extrabold uppercase block mb-1.5">
                 {flavourTagline}
               </span>
@@ -392,9 +405,9 @@ export default function FlavourDetail() {
               <p className="text-sm sm:text-base text-white/80 leading-relaxed font-sans mb-3">
                 {flavourDesc}
               </p>
-              <p className="text-xs sm:text-sm text-[#f6e5dd]/60 leading-relaxed font-sans italic border-l-2 border-[#E6C587]/40 pl-3">
+              {flavourLongDesc !== flavourDesc && <p className="text-xs sm:text-sm text-[#f6e5dd]/60 leading-relaxed font-sans italic border-l-2 border-[#E6C587]/40 pl-3">
                 {flavourLongDesc}
-              </p>
+              </p>}
             </div>
 
             {/* Size Selector with Exact Piece Counts */}
@@ -475,7 +488,7 @@ export default function FlavourDetail() {
             </div>
 
             {/* Action Buttons: Add to Cart & Instant Checkout */}
-            <div className="flex flex-col sm:flex-row gap-3">
+            {canOrder ? <div className="flex flex-col sm:flex-row gap-3">
               <button
                 onClick={handleAddToCart}
                 className="flex-1 py-4 px-6 rounded-xl bg-gradient-to-r from-[#B8893A] via-[#E6C587] to-[#B8893A] text-[#140003] font-bold text-xs uppercase tracking-[0.2em] shadow-[0_8px_30px_rgba(230,197,135,0.3)] hover:shadow-[0_12px_40px_rgba(230,197,135,0.45)] hover:-translate-y-0.5 active:translate-y-0 transition-all flex items-center justify-center gap-2.5 cursor-pointer"
@@ -492,7 +505,7 @@ export default function FlavourDetail() {
               >
                 {t('flavourDetail.checkoutNow', 'Order & Checkout')}
               </Link>
-            </div>
+            </div> : <p className="text-sm text-[#E6C587]/80">{unavailableText[dbLang]}</p>}
 
             {/* Informational Tabs: Allergens / Ingredients / Preparation */}
             <div className="rounded-2xl border border-[#E6C587]/20 bg-[#160004]/80 overflow-hidden mt-2">

@@ -26,6 +26,7 @@ export const AdminProvider = ({ children }) => {
   const [galleryImages, setGalleryImages] = useState([]);
   const [aboutData, setAboutData] = useState(null);
   const [isDataLoading, setIsDataLoading] = useState(true);
+  const [isFlavoursLoading, setIsFlavoursLoading] = useState(true);
 
   // On mount: verify the stored token is still valid
   useEffect(() => {
@@ -98,6 +99,8 @@ export const AdminProvider = ({ children }) => {
         }
       } catch (err) {
         console.error("Failed to load heavy admin data:", err);
+      } finally {
+        setIsFlavoursLoading(false);
       }
     };
     fetchData();
@@ -146,13 +149,13 @@ export const AdminProvider = ({ children }) => {
     flavours, updateFlavours,
     galleryImages, updateGallery,
     aboutData, updateAbout,
-    isDataLoading,
+    isDataLoading, isFlavoursLoading,
   }), [
     isAdminLoggedIn, authChecked, login, logout,
     adminEmail, adminPassword, updateCredentials,
     events, updateEvents, flavours, updateFlavours,
     galleryImages, updateGallery, aboutData, updateAbout,
-    isDataLoading
+    isDataLoading, isFlavoursLoading
   ]);
 
   return (

@@ -11,7 +11,9 @@ import { getCurrentUserLocal } from './api/auth.service';
 gsap.registerPlugin(ScrollTrigger);
 
 import { FLAVOURS, BENEFITS, PARTNERS, STATS, PROCESS } from './data/b2bData';
-import { getFlavourImage } from './utils/flavourImages';
+import { getFlavourImage, getFlavourCardNumber } from './utils/flavourImages';
+import { isChorizoFlavour, withChorizoFlavour } from './data/chorizoFlavour';
+import NewFlavourBadge from './components/NewFlavourBadge';
 import AnimatedNumber from './components/B2b/AnimatedNumber';
 import BenefitIcon from './components/B2b/BenefitIcon';
 import PartnerIcon from './components/B2b/PartnerIcon';
@@ -36,23 +38,28 @@ export default function B2b() {
       ? { title: 'Croquetes gourmet per a restaurants i càtering a Barcelona', description: 'A Kasa Saffron preparem croquetes gourmet a Barcelona per a restaurants, hotels i serveis de càtering. Explica’ns què necessita el teu negoci i parlem de com podem col·laborar.' }
       : { title: 'Gourmet Croquettes for Restaurants & Catering in Barcelona', description: 'At Kasa Saffron, we make gourmet croquettes in Barcelona for restaurants, hotels and catering teams. Tell us what your kitchen needs and let’s talk about working together.' };
 
-  const displayFlavours = adminFlavours && adminFlavours.length > 0 ? adminFlavours : FLAVOURS;
+  const displayFlavours = withChorizoFlavour(adminFlavours.length > 0 ? adminFlavours : FLAVOURS, import.meta.env.DEV);
 
   const flavours = displayFlavours.map((f, i) => {
-    const transName = t(`flavoursPage.items.${i}.name`);
-    const transTagline = t(`flavoursPage.items.${i}.tagline`);
-    const transDesc = t(`flavoursPage.items.${i}.description`);
+    const translationIndex = getFlavourCardNumber(f, i) - 1;
+    const transName = t(`flavoursPage.items.${translationIndex}.name`);
+    const transTagline = t(`flavoursPage.items.${translationIndex}.tagline`);
+    const transDesc = t(`flavoursPage.items.${translationIndex}.description`);
 
     // Safely extract string values using the current language
-    const lang = i18n.language || 'en';
-    const fName = typeof f.name === 'object' && f.name !== null ? (f.name[lang] || f.name.en || f.name.es || '') : f.name;
-    const fTagline = typeof f.tagline === 'object' && f.tagline !== null ? (f.tagline[lang] || f.tagline.en || f.tagline.es || '') : f.tagline;
-    const fDesc = typeof f.description === 'object' && f.description !== null ? (f.description[lang] || f.description.en || f.description.es || '') : f.description;
-    const fNotes = typeof f.notes === 'object' && f.notes !== null ? (f.notes[lang] || f.notes.en || f.notes.es || '') : f.notes;
-    const fIngredients = typeof f.ingredients === 'object' && f.ingredients !== null ? (f.ingredients[lang] || f.ingredients.en || f.ingredients.es || '') : f.ingredients;
+    const lang = seoLang;
+    const localized = value => typeof value === 'object' && value !== null
+      ? (value[lang] || (lang === 'cat' ? value.ca : undefined) || value.en || value.es || '')
+      : value;
+    const fName = localized(f.name);
+    const fTagline = localized(f.tagline);
+    const fDesc = localized(f.description);
+    const fNotes = localized(f.notes);
+    const fIngredients = localized(f.ingredients);
 
     // Fallback to static b2bData if backend doesn't provide these
     const staticFlavour = FLAVOURS.find(sf => {
+      if (isChorizoFlavour(sf) || isChorizoFlavour(f)) return isChorizoFlavour(sf) && isChorizoFlavour(f);
       const sfNameEn = typeof sf.name === 'object' && sf.name !== null ? sf.name.en : sf.name;
       const fNameEn = typeof f.name === 'object' && f.name !== null ? f.name.en : f.name;
       if (sfNameEn === fNameEn) return true;
@@ -72,9 +79,9 @@ export default function B2b() {
     return {
       ...f,
       image: getFlavourImage(f) || staticFlavour.image || f.image,
-      name: fName || (transName && transName !== `flavoursPage.items.${i}.name` ? transName : staticFlavour.name),
-      tagline: fTagline || (transTagline && transTagline !== `flavoursPage.items.${i}.tagline` ? transTagline : staticFlavour.tagline),
-      description: fDesc || (transDesc && transDesc !== `flavoursPage.items.${i}.description` ? transDesc : staticFlavour.description),
+      name: fName || (transName && transName !== `flavoursPage.items.${translationIndex}.name` ? transName : staticFlavour.name),
+      tagline: fTagline || (transTagline && transTagline !== `flavoursPage.items.${translationIndex}.tagline` ? transTagline : staticFlavour.tagline),
+      description: fDesc || (transDesc && transDesc !== `flavoursPage.items.${translationIndex}.description` ? transDesc : staticFlavour.description),
       notes: fNotes || staticFlavour.notes,
       ingredients: fIngredients || staticFlavour.ingredients,
     };
@@ -761,20 +768,21 @@ export default function B2b() {
         <div className="relative w-full overflow-hidden z-10">
           <div
             id="catalogue-slider"
-            className="catalogue-track flex gap-5 md:gap-6 pl-6 md:pl-14 pr-6 md:pr-14 overflow-x-auto snap-x snap-mandatory pb-6 pt-2"
+            className="catalogue-track flex gap-5 md:gap-6 pl-6 md:pl-14 pr-6 md:pr-14 overflow-x-auto snap-x snap-mandatory pb-6 pt-5"
             style={{ scrollbarWidth: 'none', msOverflowStyle: 'none', WebkitOverflowScrolling: 'touch' }}
           >
             <style>{`#catalogue-slider::-webkit-scrollbar { display: none; }`}</style>
             {flavours.map((flavour, i) => (
               <div
                 key={flavour.id}
-                className="flex-none w-[240px] md:w-[280px] group snap-start"
+                className="relative flex-none w-[240px] md:w-[280px] group snap-start"
               >
+                <NewFlavourBadge flavour={flavour} lang={seoLang} className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 z-20" />
                 <div className="relative bg-[#1c0005] border border-[#E6C587]/15 rounded-2xl overflow-hidden hover:border-[#E6C587]/45 hover:shadow-[0_15px_40px_rgba(0,0,0,0.5)] transition-all duration-500">
                   {/* Image */}
                   <div className="relative h-[160px] md:h-[180px] overflow-hidden">
                     <img
-                      src={flavour.image}
+                      src={flavour.cardImage || flavour.image}
                       alt={flavour.name}
                       loading="lazy"
                       decoding="async"
@@ -783,7 +791,7 @@ export default function B2b() {
                     <div className="absolute inset-0 bg-gradient-to-t from-[#1c0005]/80 via-transparent to-transparent" />
                     {/* Number badge */}
                     <div className="absolute top-3 right-3 w-7 h-7 rounded-full border border-[#E6C587]/30 bg-[#2c0107]/80 backdrop-blur-sm flex items-center justify-center">
-                      <span className="text-[9px] font-bold text-[#E6C587] font-sans">{String(i + 1).padStart(2, '0')}</span>
+                      <span className="text-[9px] font-bold text-[#E6C587] font-sans">{String(getFlavourCardNumber(flavour, i)).padStart(2, '0')}</span>
                     </div>
                     {/* Tagline */}
                     <div className="absolute bottom-3 left-3">

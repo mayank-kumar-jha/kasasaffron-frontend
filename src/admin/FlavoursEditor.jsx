@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useAdmin } from '../context/AdminContext';
 import ImageUploader from './ImageUploader';
+import { createChorizoAdminDraft, isChorizoFlavour } from '../data/chorizoFlavour';
 
 const LANGS = ['en', 'es', 'cat'];
 const LANG_LABELS = { en: 'EN', es: 'ES', cat: 'CAT' };
@@ -24,7 +25,8 @@ function FlavourForm({ initial, onSave, onCancel }) {
   const [loading, setLoading] = useState(false);
 
   const setField = (key, value) => setForm(f => ({ ...f, [key]: value }));
-  const setLangField = (key, value) => setForm(f => ({ ...f, [key]: { ...f[key], [lang]: value } }));
+  const setLangField = (key, value) => setForm(f => ({ ...f, [key]: { ...f[key], [lang]: value, ...(lang === 'cat' ? { ca: value } : {}) } }));
+  const getLangField = key => form[key]?.[lang] ?? (lang === 'cat' ? form[key]?.ca : '') ?? '';
 
   const handleSaveClick = async () => {
     setLoading(true);
@@ -52,11 +54,11 @@ function FlavourForm({ initial, onSave, onCancel }) {
         </div>
         <div>
           <label className="block text-[10px] text-[#E6C587]/50 font-bold tracking-widest uppercase mb-2">Name ({LANG_LABELS[lang]})</label>
-          <input value={form.name[lang]} onChange={e => setLangField('name', e.target.value)} placeholder="Flavour name..." className="w-full px-4 py-2.5 bg-[#130004] border border-[#E6C587]/15 rounded-xl text-white text-sm focus:outline-none focus:border-[#E6C587]/40 placeholder-white/20" />
+          <input value={getLangField('name')} onChange={e => setLangField('name', e.target.value)} placeholder="Flavour name..." className="w-full px-4 py-2.5 bg-[#130004] border border-[#E6C587]/15 rounded-xl text-white text-sm focus:outline-none focus:border-[#E6C587]/40 placeholder-white/20" />
         </div>
         <div>
           <label className="block text-[10px] text-[#E6C587]/50 font-bold tracking-widest uppercase mb-2">Tagline ({LANG_LABELS[lang]})</label>
-          <input value={form.tagline[lang]} onChange={e => setLangField('tagline', e.target.value)} placeholder="Short tagline..." className="w-full px-4 py-2.5 bg-[#130004] border border-[#E6C587]/15 rounded-xl text-white text-sm focus:outline-none focus:border-[#E6C587]/40 placeholder-white/20" />
+          <input value={getLangField('tagline')} onChange={e => setLangField('tagline', e.target.value)} placeholder="Short tagline..." className="w-full px-4 py-2.5 bg-[#130004] border border-[#E6C587]/15 rounded-xl text-white text-sm focus:outline-none focus:border-[#E6C587]/40 placeholder-white/20" />
         </div>
         <div>
           <label className="block text-[10px] text-[#E6C587]/50 font-bold tracking-widest uppercase mb-2">Spanish Name</label>
@@ -72,15 +74,15 @@ function FlavourForm({ initial, onSave, onCancel }) {
         </div>
         <div className="md:col-span-2">
           <label className="block text-[10px] text-[#E6C587]/50 font-bold tracking-widest uppercase mb-2">Description ({LANG_LABELS[lang]})</label>
-          <textarea value={form.description[lang]} onChange={e => setLangField('description', e.target.value)} rows={3} placeholder="Detailed description..." className="w-full px-4 py-2.5 bg-[#130004] border border-[#E6C587]/15 rounded-xl text-white text-sm focus:outline-none focus:border-[#E6C587]/40 placeholder-white/20 resize-none" />
+          <textarea value={getLangField('description')} onChange={e => setLangField('description', e.target.value)} rows={3} placeholder="Detailed description..." className="w-full px-4 py-2.5 bg-[#130004] border border-[#E6C587]/15 rounded-xl text-white text-sm focus:outline-none focus:border-[#E6C587]/40 placeholder-white/20 resize-none" />
         </div>
         <div>
           <label className="block text-[10px] text-[#E6C587]/50 font-bold tracking-widest uppercase mb-2">Notes ({LANG_LABELS[lang]})</label>
-          <input value={form.notes?.[lang] || ''} onChange={e => setLangField('notes', e.target.value)} placeholder="Savory · Umami · Rich" className="w-full px-4 py-2.5 bg-[#130004] border border-[#E6C587]/15 rounded-xl text-white text-sm focus:outline-none focus:border-[#E6C587]/40 placeholder-white/20" />
+          <input value={getLangField('notes')} onChange={e => setLangField('notes', e.target.value)} placeholder="Savory · Umami · Rich" className="w-full px-4 py-2.5 bg-[#130004] border border-[#E6C587]/15 rounded-xl text-white text-sm focus:outline-none focus:border-[#E6C587]/40 placeholder-white/20" />
         </div>
         <div>
           <label className="block text-[10px] text-[#E6C587]/50 font-bold tracking-widest uppercase mb-2">Ingredients (Key) ({LANG_LABELS[lang]})</label>
-          <input value={form.ingredients?.[lang] || ''} onChange={e => setLangField('ingredients', e.target.value)} placeholder="Iberian ham, whole milk..." className="w-full px-4 py-2.5 bg-[#130004] border border-[#E6C587]/15 rounded-xl text-white text-sm focus:outline-none focus:border-[#E6C587]/40 placeholder-white/20" />
+          <input value={getLangField('ingredients')} onChange={e => setLangField('ingredients', e.target.value)} placeholder="Iberian ham, whole milk..." className="w-full px-4 py-2.5 bg-[#130004] border border-[#E6C587]/15 rounded-xl text-white text-sm focus:outline-none focus:border-[#E6C587]/40 placeholder-white/20" />
         </div>
       </div>
 
@@ -98,9 +100,9 @@ function FlavourForm({ initial, onSave, onCancel }) {
 }
 
 export default function FlavoursEditor() {
-  const { flavours, updateFlavours } = useAdmin();
+  const { flavours, updateFlavours, isFlavoursLoading } = useAdmin();
   const [editing, setEditing] = useState(null);
-  const [adding, setAdding] = useState(false);
+  const [adding, setAdding] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
 
   const handleSave = async (form) => {
@@ -114,7 +116,7 @@ export default function FlavoursEditor() {
         updateFlavours([...flavours, created.data]);
       }
       setEditing(null);
-      setAdding(false);
+      setAdding(null);
     } catch (error) {
       console.error('Failed to save flavour:', error);
       alert('Failed to save flavour. Please try again.');
@@ -139,20 +141,25 @@ export default function FlavoursEditor() {
 
   return (
     <div className="p-6 md:p-8 min-h-screen bg-[#0a0001]">
-      <div className="flex items-center justify-between mb-8">
+      <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
         <div>
           <p className="text-[#E6C587]/50 text-[10px] font-bold tracking-widest uppercase mb-1">Content</p>
           <h1 className="text-2xl font-serif text-white" style={{ fontFamily: "'Cinzel', serif" }}>Flavours</h1>
         </div>
         {!adding && !editing && (
-          <button onClick={() => setAdding(true)} className="flex items-center gap-2 px-5 py-2.5 bg-[#E6C587] text-[#0d0002] font-bold text-xs tracking-widest uppercase rounded-xl hover:bg-white transition-all">
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" /></svg>
-            Add Flavour
-          </button>
+          <div className="flex flex-wrap gap-2">
+            {!isFlavoursLoading && !flavours.some(isChorizoFlavour) && (
+              <button onClick={() => setAdding(createChorizoAdminDraft())} className="px-5 py-2.5 border border-[#E6C587]/40 text-[#E6C587] font-bold text-xs tracking-widest uppercase rounded-xl hover:bg-[#E6C587]/10 transition-all">Add Chorizo Ibérico</button>
+            )}
+            <button onClick={() => setAdding(EMPTY_FLAVOUR)} className="flex items-center gap-2 px-5 py-2.5 bg-[#E6C587] text-[#0d0002] font-bold text-xs tracking-widest uppercase rounded-xl hover:bg-white transition-all">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" /></svg>
+              Add Flavour
+            </button>
+          </div>
         )}
       </div>
 
-      {adding && <div className="mb-6"><FlavourForm initial={EMPTY_FLAVOUR} onSave={handleSave} onCancel={() => setAdding(false)} /></div>}
+      {adding && <div className="mb-6"><FlavourForm initial={adding} onSave={handleSave} onCancel={() => setAdding(null)} /></div>}
 
       <div className="space-y-3">
         {(flavours || []).map(flavour => (
