@@ -1,7 +1,8 @@
 import React, { createContext, useContext, useState, useEffect, useMemo, useCallback } from 'react';
 
-import { adminGetProducts, adminGetEvents, adminGetGallery, adminGetContent } from '../api/admin.service.js';
+import { adminGetProducts, adminGetEvents, adminGetGallery, adminGetContent, adminUpdateContent } from '../api/admin.service.js';
 import { login as backendLogin, logout as backendLogout, getCurrentUserLocal, getCurrentUser } from '../api/auth.service.js';
+import { getStoredChristmasTheme, setStoredChristmasTheme, CHRISTMAS_STORAGE_KEY } from '../utils/christmasTheme.js';
 
 const DEFAULT_ADMIN_EMAIL = 'admin@gmail.com';
 const DEFAULT_ADMIN_PASSWORD = 'yash91597';
@@ -27,6 +28,35 @@ export const AdminProvider = ({ children }) => {
   const [aboutData, setAboutData] = useState(null);
   const [isDataLoading, setIsDataLoading] = useState(true);
   const [isFlavoursLoading, setIsFlavoursLoading] = useState(true);
+  const [christmasTheme, setChristmasThemeState] = useState(() => getStoredChristmasTheme());
+
+  // Sync Christmas theme across tabs and optionally from backend CMS 'theme' section
+  useEffect(() => {
+    const handleStorage = (e) => {
+      if (e.key === CHRISTMAS_STORAGE_KEY) {
+        setChristmasThemeState(e.newValue === 'true');
+      }
+    };
+    window.addEventListener('storage', handleStorage);
+
+    let cancelled = false;
+    adminGetContent('theme')
+      .then((res) => {
+        if (!cancelled && typeof res?.data?.christmasThemeEnabled === 'boolean') {
+          const serverVal = res.data.christmasThemeEnabled;
+          setChristmasThemeState(serverVal);
+          setStoredChristmasTheme(serverVal);
+        }
+      })
+      .catch(() => {
+        // Backend 'theme' section may not exist yet — keep localStorage/default value
+      });
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener('storage', handleStorage);
+    };
+  }, []);
 
   // On mount: verify the stored token is still valid
   useEffect(() => {
@@ -142,6 +172,24 @@ export const AdminProvider = ({ children }) => {
   const updateGallery = useCallback((newGallery) => { setGalleryImages(newGallery); }, []);
   const updateAbout = useCallback((newAbout) => { setAboutData(newAbout); }, []);
 
+  const updateChristmasTheme = useCallback(async (enabled) => {
+    const nextVal = setStoredChristmasTheme(enabled);
+    setChristmasThemeState(nextVal);
+    try {
+      await adminUpdateContent('theme', { christmasThemeEnabled: nextVal });
+    } catch {
+      // Keep local change active even if backend CMS 'theme' endpoint is unavailable
+    }
+  }, []);
+
+  const toggleChristmasTheme = useCallback(() => {
+    setChristmasThemeState((prev) => {
+      const nextVal = setStoredChristmasTheme(!prev);
+      adminUpdateContent('theme', { christmasThemeEnabled: nextVal }).catch(() => {});
+      return nextVal;
+    });
+  }, []);
+
   const value = useMemo(() => ({
     isAdminLoggedIn, authChecked, login, logout,
     adminEmail, adminPassword, updateCredentials,
@@ -149,12 +197,14 @@ export const AdminProvider = ({ children }) => {
     flavours, updateFlavours,
     galleryImages, updateGallery,
     aboutData, updateAbout,
+    christmasTheme, updateChristmasTheme, toggleChristmasTheme,
     isDataLoading, isFlavoursLoading,
   }), [
     isAdminLoggedIn, authChecked, login, logout,
     adminEmail, adminPassword, updateCredentials,
     events, updateEvents, flavours, updateFlavours,
     galleryImages, updateGallery, aboutData, updateAbout,
+    christmasTheme, updateChristmasTheme, toggleChristmasTheme,
     isDataLoading, isFlavoursLoading
   ]);
 

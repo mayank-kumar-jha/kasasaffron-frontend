@@ -130,6 +130,7 @@ import './horeca.css';
 
 import SkeletonPage from './components/SkeletonPage';
 import GoogleTranslator from './components/GoogleTranslator';
+import ChristmasSnow from './components/ChristmasSnow';
 
 const AdminSkeleton = () => (
   <div className="w-full min-h-screen bg-[#0a0001] flex items-center justify-center">
@@ -157,7 +158,7 @@ function AdminSection() {
 }
 
 function AppContent({ isPreloading }) {
-  const { isDataLoading } = useAdmin();
+  const { isDataLoading, christmasTheme } = useAdmin();
   const location = useLocation();
   const isAuthPage = location.pathname === '/auth';
   const isAdminPage = location.pathname.startsWith('/admin');
@@ -206,6 +207,7 @@ function AppContent({ isPreloading }) {
   return (
     <>
       <ScrollToTop />
+      {christmasTheme && <ChristmasSnow />}
       <Navbar />
       <GoogleTranslator />
       <Suspense fallback={<SkeletonPage />}>

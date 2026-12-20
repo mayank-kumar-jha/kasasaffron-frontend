@@ -1,12 +1,15 @@
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
+import { useAdmin } from '../context/AdminContext';
+import { FestiveChristmasTree } from './ChristmasCartDecor';
 
 // Each image group gets a positioned wrapper so opacity/transform can be applied to the group.
 // The wrapper is position:absolute;inset:0 — same bounding box as .hero-section.
 // Children still position relative to this wrapper, matching original layout.
 const HeroSection = memo(({ leftGroupRef, rightGroupRef, topGroupRef, textRef, featuresRef, plateRef }) => {
     const { t } = useTranslation();
+    const { christmasTheme } = useAdmin();
     const groupStyle = {
         position: 'absolute',
         inset: 0,
@@ -51,7 +54,15 @@ const HeroSection = memo(({ leftGroupRef, rightGroupRef, topGroupRef, textRef, f
                     <div className="line-decor" aria-hidden="true"></div>
                 </div>
 
-                <h1 className="main-title">{t('hero.croquetes')}</h1>
+                {christmasTheme ? (
+                    <div className="kasa-hero-title-trees">
+                        <FestiveChristmasTree className="kasa-hero-side-tree" />
+                        <h1 className="main-title" style={{ marginTop: 0 }}>{t('hero.croquetes')}</h1>
+                        <FestiveChristmasTree className="kasa-hero-side-tree" />
+                    </div>
+                ) : (
+                    <h1 className="main-title">{t('hero.croquetes')}</h1>
+                )}
                 <div className="script-title-wrapper">
                     <h2 className="script-title">{t('hero.ambAmor')}</h2>
                     <svg className="heart-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">

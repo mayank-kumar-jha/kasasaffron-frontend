@@ -2,11 +2,14 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useCart } from '../context/CartContext';
+import { useAdmin } from '../context/AdminContext';
 import { getCurrentUserLocal, logout } from '../api/auth.service';
+import ChristmasSantaHat from './ChristmasSantaHat';
 
 export default function Navbar() {
     const { t, i18n } = useTranslation();
     const { cartTotalItems } = useCart();
+    const { christmasTheme } = useAdmin();
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const [isMobile, setIsMobile] = useState(typeof window !== 'undefined' ? window.innerWidth <= 1024 : false);
 
@@ -115,12 +118,27 @@ export default function Navbar() {
                 </a>
 
                 {/* Fixed Cart Icon */}
-                <Link to="/checkout" className="fixed bottom-6 right-6 z-[110] flex items-center justify-center w-[50px] h-[50px] bg-[#370611] rounded-full shadow-[0_8px_25px_rgba(0,0,0,0.4)] text-[#E6C587] hover:text-white hover:bg-[#560015] transition-all duration-300 border border-[#E6C587]/30 group pointer-events-auto">
+                <Link to="/checkout" className={`fixed bottom-6 right-6 z-[110] flex items-center justify-center w-[50px] h-[50px] bg-[#370611] rounded-full shadow-[0_8px_25px_rgba(0,0,0,0.4)] text-[#E6C587] hover:text-white hover:bg-[#560015] transition-all duration-300 border border-[#E6C587]/30 group pointer-events-auto ${christmasTheme ? 'kasa-festive-cart-btn' : ''}`} aria-label={christmasTheme ? 'Festive Shopping Cart' : 'Shopping Cart'}>
+                    {christmasTheme && (
+                        <ChristmasSantaHat
+                            style={{
+                                position: 'absolute',
+                                top: '-23px',
+                                left: '50%',
+                                marginLeft: '-25px',
+                                width: '46px',
+                                height: 'auto',
+                                transform: 'rotate(18deg)',
+                                transformOrigin: 'center center',
+                                zIndex: 20,
+                            }}
+                        />
+                    )}
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor" className="w-6 h-6">
                         <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007zM8.625 10.5a.375.375 0 11-.75 0 .375.375 0 01.75 0zm7.5 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
                     </svg>
                     {cartTotalItems > 0 && (
-                        <span className="absolute -top-2 -right-2 bg-[#BD561A] text-white text-[11px] font-bold w-6 h-6 rounded-full flex items-center justify-center shadow-lg border-2 border-[#370611]">
+                        <span className={`absolute -top-2 -right-2 text-white text-[11px] font-bold w-6 h-6 rounded-full flex items-center justify-center shadow-lg border-2 ${christmasTheme ? 'bg-[#b71c32] border-[#E6C587]' : 'bg-[#BD561A] border-[#370611]'}`}>
                             {cartTotalItems}
                         </span>
                     )}
@@ -281,12 +299,27 @@ export default function Navbar() {
             </a>
 
             {/* Fixed Cart Icon at Bottom Right - Always visible */}
-            <Link to="/checkout" className="fixed bottom-6 right-6 sm:bottom-8 sm:right-8 z-[110] flex items-center justify-center w-[50px] h-[50px] sm:w-[60px] sm:h-[60px] bg-[#370611] rounded-full shadow-[0_8px_25px_rgba(0,0,0,0.4)] text-[#E6C587] hover:text-white hover:bg-[#560015] transition-all duration-300 border border-[#E6C587]/30 group pointer-events-auto hover:-translate-y-1">
+            <Link to="/checkout" className={`fixed bottom-6 right-6 sm:bottom-8 sm:right-8 z-[110] flex items-center justify-center w-[50px] h-[50px] sm:w-[60px] sm:h-[60px] bg-[#370611] rounded-full shadow-[0_8px_25px_rgba(0,0,0,0.4)] text-[#E6C587] hover:text-white hover:bg-[#560015] transition-all duration-300 border border-[#E6C587]/30 group pointer-events-auto hover:-translate-y-1 ${christmasTheme ? 'kasa-festive-cart-btn' : ''}`} aria-label={christmasTheme ? 'Festive Shopping Cart' : 'Shopping Cart'}>
+                {christmasTheme && (
+                    <ChristmasSantaHat
+                        style={{
+                            position: 'absolute',
+                            top: '-28px',
+                            left: '50%',
+                            marginLeft: '-30px',
+                            width: '54px',
+                            height: 'auto',
+                            transform: 'rotate(18deg)',
+                            transformOrigin: 'center center',
+                            zIndex: 20,
+                        }}
+                    />
+                )}
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor" className="w-6 h-6 sm:w-7 sm:h-7 group-hover:scale-110 transition-transform duration-300">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007zM8.625 10.5a.375.375 0 11-.75 0 .375.375 0 01.75 0zm7.5 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
                 </svg>
                 {cartTotalItems > 0 && (
-                    <span className="absolute -top-2 -right-2 bg-[#BD561A] text-white text-[11px] sm:text-[13px] font-bold w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center shadow-lg border-2 border-[#370611]">
+                    <span className={`absolute -top-2 -right-2 text-white text-[11px] sm:text-[13px] font-bold w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center shadow-lg border-2 ${christmasTheme ? 'bg-[#b71c32] border-[#E6C587]' : 'bg-[#BD561A] border-[#370611]'}`}>
                         {cartTotalItems}
                     </span>
                 )}

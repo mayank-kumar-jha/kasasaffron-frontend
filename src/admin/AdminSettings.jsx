@@ -2,7 +2,19 @@ import React, { useState } from 'react';
 import { useAdmin } from '../context/AdminContext';
 
 export default function AdminSettings() {
-  const { adminEmail, adminPassword, updateCredentials } = useAdmin();
+  const { adminEmail, adminPassword, updateCredentials, christmasTheme, toggleChristmasTheme } = useAdmin();
+  const [themeSavedMsg, setThemeSavedMsg] = useState('');
+
+  const handleToggleChristmas = () => {
+    const nextState = !christmasTheme;
+    toggleChristmasTheme();
+    setThemeSavedMsg(
+      nextState
+        ? 'Christmas theme enabled — live on the storefront!'
+        : 'Christmas theme turned off — original design restored.'
+    );
+    setTimeout(() => setThemeSavedMsg(''), 3500);
+  };
   const [email, setEmail] = useState(adminEmail);
   const [currentPass, setCurrentPass] = useState('');
   const [newPass, setNewPass] = useState('');
@@ -61,7 +73,62 @@ export default function AdminSettings() {
         <h1 className="text-2xl font-serif text-white" style={{ fontFamily: "'Cinzel', serif" }}>Settings</h1>
       </div>
 
-      <div className="max-w-lg">
+      <div className="max-w-lg space-y-6">
+        {/* Seasonal Christmas Theme Card */}
+        <div className={`bg-[#130004] border rounded-2xl p-6 md:p-8 transition-all duration-300 ${christmasTheme ? 'border-[#c41e3a]/50 shadow-[0_0_30px_rgba(196,30,58,0.12)]' : 'border-[#E6C587]/10'}`}>
+          <div className="flex items-start justify-between gap-4 pb-4 border-b border-[#E6C587]/10">
+            <div>
+              <div className="flex items-center gap-2.5 mb-1">
+                <span className="text-xl" aria-hidden="true">🎄</span>
+                <h2 className="text-white font-serif text-lg">Christmas Theme</h2>
+                <span className={`text-[10px] font-bold tracking-widest uppercase px-2.5 py-0.5 rounded-full border ${christmasTheme ? 'bg-[#165b33]/30 text-emerald-300 border-emerald-500/30' : 'bg-white/5 text-white/40 border-white/10'}`}>
+                  {christmasTheme ? 'Active' : 'Off'}
+                </span>
+              </div>
+              <p className="text-white/45 text-xs leading-relaxed">
+                Toggle the festive overlay (subtle falling snow, twin hero Christmas trees, and decorative garland, bells &amp; tree cart design). Turning this off immediately restores the original design.
+              </p>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={christmasTheme}
+              aria-label="Toggle Christmas theme"
+              onClick={handleToggleChristmas}
+              className={`relative inline-flex h-7 w-13 shrink-0 cursor-pointer items-center rounded-full border transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-[#E6C587]/50 ${
+                christmasTheme
+                  ? 'bg-gradient-to-r from-[#8b1525] to-[#c41e3a] border-[#E6C587]/50'
+                  : 'bg-[#0d0002] border-[#E6C587]/20'
+              }`}
+              style={{ width: '52px' }}
+            >
+              <span
+                className={`inline-block h-5 w-5 transform rounded-full shadow-md transition-transform duration-300 ${
+                  christmasTheme ? 'translate-x-7 bg-[#FFF8EE]' : 'translate-x-1 bg-white/40'
+                }`}
+              />
+            </button>
+          </div>
+
+          {themeSavedMsg && (
+            <div className="mt-4 px-4 py-2.5 bg-[#E6C587]/10 border border-[#E6C587]/30 rounded-xl text-[#E6C587] text-xs font-medium">
+              ✓ {themeSavedMsg}
+            </div>
+          )}
+
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-[11px] text-white/40">
+            <span>Controls: Snowfall · Hero trees · Festive cart</span>
+            <a
+              href="/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[#E6C587] hover:text-white transition-colors font-semibold uppercase tracking-wider"
+            >
+              Preview Storefront →
+            </a>
+          </div>
+        </div>
+
         <div className="bg-[#130004] border border-[#E6C587]/10 rounded-2xl p-8">
           <h2 className="text-white font-serif text-lg mb-6 pb-4 border-b border-[#E6C587]/10">Change Credentials</h2>
 

@@ -2,7 +2,14 @@ import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from './context/CartContext';
+import { useAdmin } from './context/AdminContext';
 import { getCurrentUserLocal } from './api/auth.service';
+import {
+  FestiveGarlandHeader,
+  FestiveChristmasTree,
+  FestiveMiniBell,
+  FestiveCornerSnowflake,
+} from './components/ChristmasCartDecor';
 import api from './api/client';
 import { loadStripe } from '@stripe/stripe-js';
 import { Elements, CardElement, useStripe, useElements } from '@stripe/react-stripe-js';
@@ -100,6 +107,7 @@ function StripePaymentForm({ clientSecret, total, onPaymentSuccess, onPaymentErr
 export default function Checkout() {
   const { t, i18n } = useTranslation();
   const { cartItems, cartSubtotal, updateQuantity, removeFromCart, clearCart } = useCart();
+  const { christmasTheme } = useAdmin();
   const navigate = useNavigate();
   const [user, setUser] = useState(getCurrentUserLocal());
 
@@ -246,7 +254,32 @@ export default function Checkout() {
   if (step === 'success') {
     return (
       <div className="min-h-screen bg-[#FCFBF9] flex items-center justify-center pt-[100px] pb-20 px-4">
-        <div className="max-w-md w-full bg-white rounded-3xl border border-[#E6C587]/40 shadow-xl p-8 text-center flex flex-col items-center">
+        <div className="max-w-md w-full bg-white rounded-3xl border border-[#E6C587]/40 shadow-xl p-8 text-center flex flex-col items-center relative overflow-hidden">
+          {christmasTheme && (
+            <>
+              <div className="kasa-festive-shimmer-bar absolute top-0 left-0 right-0 h-1.5" />
+              <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-28 overflow-hidden">
+                {['#b71c32', '#E6C587', '#165b33', '#d4af37', '#b71c32', '#E6C587'].map((color, i) => (
+                  <span
+                    key={i}
+                    style={{
+                      position: 'absolute',
+                      top: '-8px',
+                      left: `${12 + i * 15}%`,
+                      width: i % 2 === 0 ? '8px' : '6px',
+                      height: i % 2 === 0 ? '8px' : '6px',
+                      borderRadius: i % 3 === 0 ? '50%' : '2px',
+                      backgroundColor: color,
+                      animation: `kasaFestiveConfetti ${2.8 + (i % 3) * 0.6}s ease-in ${i * 0.25}s infinite`,
+                    }}
+                  />
+                ))}
+              </div>
+              <span className="mb-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#8b1525]/10 border border-[#b71c32]/25 text-[#8b1525] text-[10px] font-bold uppercase tracking-widest">
+                🎄 Merry Christmas &amp; Happy Holidays
+              </span>
+            </>
+          )}
           <div className="w-16 h-16 rounded-full bg-[#E6C587]/20 border border-[#E6C587] flex items-center justify-center text-[#B8893A] text-3xl mb-6 animate-bounce">
             ✓
           </div>
@@ -531,20 +564,72 @@ export default function Checkout() {
 
           {/* Right Column */}
           <div className="w-full lg:w-[400px]">
-            <div className="bg-white/90 backdrop-blur-md rounded-3xl border border-white shadow-[0_8px_30px_rgba(0,0,0,0.05)] p-6 md:p-8 sticky top-24 overflow-hidden relative group">
-              <div className="absolute top-0 right-0 w-32 h-32 bg-saffron/5 rounded-full blur-3xl pointer-events-none group-hover:bg-saffron/10 transition-colors duration-500"></div>
+            <div className={`backdrop-blur-md rounded-3xl border p-6 md:p-8 sticky top-24 relative group transition-all duration-300 ${
+              christmasTheme
+                ? 'bg-gradient-to-b from-[#FFFDF9] via-[#FFF9F2] to-[#FCEEE5] border-[#B8893A]/45 shadow-[0_18px_46px_rgba(92,13,25,0.16)] ring-1 ring-[#E6C587]/55 overflow-visible'
+                : 'bg-white/90 border-white shadow-[0_8px_30px_rgba(0,0,0,0.05)] overflow-hidden'
+            }`}>
+              {christmasTheme ? (
+                <>
+                  {/* Pine garland with crimson bow & swaying golden bells */}
+                  <FestiveGarlandHeader />
+                  {/* Whisper-thin antique-gold snowflake corner filigrees */}
+                  <FestiveCornerSnowflake className="absolute bottom-3 left-3 w-12 h-12 opacity-20" />
+                  <FestiveCornerSnowflake className="absolute bottom-3 right-3 w-10 h-10 opacity-15" />
+                  <div className="absolute top-12 right-0 w-36 h-36 bg-[#B8893A]/10 rounded-full blur-3xl pointer-events-none" />
+                </>
+              ) : (
+                <div className="absolute top-0 right-0 w-32 h-32 bg-saffron/5 rounded-full blur-3xl pointer-events-none group-hover:bg-saffron/10 transition-colors duration-500"></div>
+              )}
               
-              <div className="flex items-center gap-3 mb-6 border-b border-[#E6C587]/20 pb-4">
-                <svg className="w-6 h-6 text-[#8B2332]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
-                </svg>
-                <h2 className="text-xl md:text-2xl font-serif text-[#4A0E1A]">{t('checkout.orderSummary', 'Order Summary')}</h2>
+              <div className={`flex items-center justify-between gap-3 mb-6 pb-4 relative z-10 ${
+                christmasTheme ? 'border-b border-[#B8893A]/25' : 'border-b border-[#E6C587]/20'
+              }`}>
+                <div className="flex items-center gap-3">
+                  {christmasTheme ? (
+                    <FestiveMiniBell size={26} className="shrink-0" />
+                  ) : (
+                    <svg className="w-6 h-6 text-[#8B2332]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                    </svg>
+                  )}
+                  <h2 className="text-xl md:text-2xl font-serif text-[#4A0E1A]">
+                    {t('checkout.orderSummary', 'Order Summary')}
+                  </h2>
+                </div>
+                {christmasTheme && (
+                  <span className="text-[11px] text-[#B8893A] tracking-[0.2em]" aria-hidden="true">❄</span>
+                )}
               </div>
 
               {/* Cart Items */}
-              <div className="space-y-4 mb-6 max-h-[300px] overflow-y-auto pr-1">
+              <div className="space-y-4 mb-6 max-h-[300px] overflow-y-auto pr-1 relative z-10">
                 {cartItems.length === 0 ? (
-                  <p className="text-[#4A0E1A]/60 text-sm text-center py-4">{t("checkout.empty")}</p>
+                  christmasTheme ? (
+                    <div className="rounded-2xl bg-gradient-to-b from-[#FFFDF9]/90 to-[#F9ECE3]/75 border border-[#B8893A]/25 p-6 text-center shadow-inner">
+                      <div className="mb-3 flex justify-center">
+                        <FestiveChristmasTree size={116} />
+                      </div>
+                      <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#B8893A] mb-1">
+                        ✦ Season&apos;s Greetings ✦
+                      </p>
+                      <p className="text-sm font-serif text-[#4A0E1A] mb-1">
+                        {t("checkout.empty")}
+                      </p>
+                      <p className="text-[11px] text-[#4A0E1A]/60 leading-relaxed mb-4">
+                        Handcrafted flavours for the festive table.
+                      </p>
+                      <Link
+                        to="/flavours"
+                        className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-gradient-to-r from-[#5C0D19] to-[#8B1525] text-[#FFF8EE] text-xs font-semibold tracking-wide shadow-sm hover:shadow-md border border-[#E6C587]/40 transition-all"
+                      >
+                        <span>Explore Flavours</span>
+                        <span aria-hidden="true">→</span>
+                      </Link>
+                    </div>
+                  ) : (
+                    <p className="text-[#4A0E1A]/60 text-sm text-center py-4">{t("checkout.empty")}</p>
+                  )
                 ) : (
                   cartItems.map((item, idx) => (
                     <div key={`${item.id}-${item.size}-${idx}`} className="flex items-center gap-4">
@@ -600,6 +685,15 @@ export default function Checkout() {
                     <p className="text-[#B8893A] text-xs font-bold mb-0.5">{t('checkout.pickupDateShort', 'Pickup date')}</p>
                     <p className="text-[#4A0E1A] text-xs font-bold">{formatDate(formData.pickupDate)}</p>
                   </div>
+                </div>
+              )}
+
+              {/* Subtle festive tree ornament divider when cart has items */}
+              {christmasTheme && cartItems.length > 0 && (
+                <div className="flex items-center justify-center gap-3 my-4 relative z-10" aria-hidden="true">
+                  <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[#B8893A]/40 to-transparent" />
+                  <FestiveMiniBell size={18} />
+                  <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[#B8893A]/40 to-transparent" />
                 </div>
               )}
 

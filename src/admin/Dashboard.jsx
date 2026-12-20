@@ -33,7 +33,7 @@ const EDIT_TILES = [
 let cachedStats = null;
 
 export default function Dashboard() {
-  const { events } = useAdmin();
+  const { events, christmasTheme, toggleChristmasTheme } = useAdmin();
   const [showEdit, setShowEdit] = useState(false);
   const [stats, setStats] = useState(cachedStats);
   const [loading, setLoading] = useState(!cachedStats);
@@ -83,18 +83,33 @@ export default function Dashboard() {
           <p className="text-[#E6C587]/50 text-xs tracking-widest uppercase mb-1">Overview</p>
           <h1 className="text-2xl font-serif text-white" style={{ fontFamily: "'Cinzel', serif" }}>Dashboard</h1>
         </div>
-        <button 
-          onClick={() => fetchStats(true)}
-          disabled={loading}
-          className="bg-[#E6C587]/10 hover:bg-[#E6C587]/20 text-[#E6C587] px-4 py-2 rounded-lg text-xs font-bold tracking-widest uppercase transition-all flex items-center gap-2 disabled:opacity-50"
-        >
-          {loading ? (
-            <svg className="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>
-          ) : (
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
-          )}
-          Refresh Data
-        </button>
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={toggleChristmasTheme}
+            className={`px-4 py-2 rounded-lg text-xs font-bold tracking-widest uppercase transition-all flex items-center gap-2 border cursor-pointer ${
+              christmasTheme
+                ? 'bg-[#8b1525]/40 hover:bg-[#8b1525]/60 text-[#FFF5E6] border-[#E6C587]/40 shadow-[0_0_16px_rgba(196,30,58,0.2)]'
+                : 'bg-white/5 hover:bg-white/10 text-white/50 border-white/10'
+            }`}
+            title="Toggle Christmas theme on the storefront"
+          >
+            <span aria-hidden="true">🎄</span>
+            <span>Christmas Theme: {christmasTheme ? 'ON' : 'OFF'}</span>
+          </button>
+          <button 
+            onClick={() => fetchStats(true)}
+            disabled={loading}
+            className="bg-[#E6C587]/10 hover:bg-[#E6C587]/20 text-[#E6C587] px-4 py-2 rounded-lg text-xs font-bold tracking-widest uppercase transition-all flex items-center gap-2 disabled:opacity-50"
+          >
+            {loading ? (
+              <svg className="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>
+            ) : (
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
+            )}
+            Refresh Data
+          </button>
+        </div>
       </div>
 
       {/* Stat Cards */}

@@ -4,6 +4,7 @@ import { useAdmin } from './context/AdminContext';
 import { Link } from 'react-router-dom';
 import ContactModal from './components/ContactModal';
 import Footer from './components/Footer';
+import { FestiveChristmasTree } from './components/ChristmasCartDecor';
 /* ── SVG Icons ── */
 const LeafIcon = () => (
   <svg viewBox="0 0 32 32" fill="none" stroke="#B8893A" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" width="28" height="28">
@@ -344,7 +345,7 @@ const mobileStyles = `
 export default function MobileHome() {
   const { t, i18n } = useTranslation();
   const lang = i18n.language || 'en';
-  const { aboutData } = useAdmin();
+  const { aboutData, christmasTheme } = useAdmin();
   const [isContactOpen, setIsContactOpen] = useState(false);
 
 
@@ -462,7 +463,15 @@ export default function MobileHome() {
                 </svg>
                 <span>{t('hero.handcrafted')}<br />{t('hero.pureSaffron')}</span>
               </div>
-              <h1 className="mob-hero-title">{t('hero.croquetes')}</h1>
+              {christmasTheme ? (
+                <div className="kasa-mob-title-trees">
+                  <FestiveChristmasTree className="kasa-mob-side-tree" />
+                  <h1 className="mob-hero-title" style={{ margin: 0 }}>{t('hero.croquetes')}</h1>
+                  <FestiveChristmasTree className="kasa-mob-side-tree" />
+                </div>
+              ) : (
+                <h1 className="mob-hero-title">{t('hero.croquetes')}</h1>
+              )}
               <h2 className="mob-hero-script">{t('hero.ambAmor')}</h2>
               <p className="mob-hero-desc">
                 {t('hero.descLine1')} {t('hero.descLine2')} {t('hero.descLine3')} {t('hero.descLine4')}
