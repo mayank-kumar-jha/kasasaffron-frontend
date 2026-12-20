@@ -32,7 +32,7 @@ const HeroSection = memo(({ leftGroupRef, rightGroupRef, topGroupRef, textRef, f
 
             {/* Right images group */}
             <div ref={rightGroupRef} style={groupStyle}>
-                <img src="/Images/RightSide_Flower.png" alt="" aria-hidden="true" className="abs-img right-flower" />
+                <img src={christmasTheme ? '/Images/RightSide_Flower_NoPetal.png' : '/Images/RightSide_Flower.png'} alt="" aria-hidden="true" className="abs-img right-flower" />
                 <img src="/Images/RightSide_SaffronCup.png" alt="Saffron Cup" className="abs-img right-cup" />
                 <img src="/Images/RightSide_FlowerPetalsTop.png" alt="" aria-hidden="true" className="abs-img right-petals-top" />
                 <img src="/Images/RightSide_Leaves.png" alt="" aria-hidden="true" className="abs-img right-leaves" />
@@ -55,20 +55,36 @@ const HeroSection = memo(({ leftGroupRef, rightGroupRef, topGroupRef, textRef, f
                 </div>
 
                 {christmasTheme ? (
-                    <div className="kasa-hero-title-trees">
-                        <FestiveChristmasTree className="kasa-hero-side-tree" />
-                        <h1 className="main-title" style={{ marginTop: 0 }}>{t('hero.croquetes')}</h1>
-                        <FestiveChristmasTree className="kasa-hero-side-tree" />
+                    <div className="kasa-hero-heading-trees">
+                        <div className="kasa-hero-tree-slot">
+                            <FestiveChristmasTree className="kasa-hero-side-tree" />
+                            <span className="kasa-tree-ground-shadow" aria-hidden="true" />
+                        </div>
+                        <div className="kasa-hero-heading-stack">
+                            <h1 className="main-title">{t('hero.croquetes')}</h1>
+                            <div className="script-title-wrapper">
+                                <h2 className="script-title">{t('hero.ambAmor')}</h2>
+                                <svg className="heart-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                    <path d="M12 21.35L10.55 20.03C5.4 15.36 2 12.28 2 8.5C2 5.42 4.42 3 7.5 3C9.24 3 10.91 3.81 12 5.09C13.09 3.81 14.76 3 16.5 3C19.58 3 22 5.42 22 8.5C22 12.28 18.6 15.36 13.45 20.04L12 21.35Z" stroke="#B08D57" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                                </svg>
+                            </div>
+                        </div>
+                        <div className="kasa-hero-tree-slot">
+                            <FestiveChristmasTree className="kasa-hero-side-tree" />
+                            <span className="kasa-tree-ground-shadow" aria-hidden="true" />
+                        </div>
                     </div>
                 ) : (
-                    <h1 className="main-title">{t('hero.croquetes')}</h1>
+                    <>
+                        <h1 className="main-title">{t('hero.croquetes')}</h1>
+                        <div className="script-title-wrapper">
+                            <h2 className="script-title">{t('hero.ambAmor')}</h2>
+                            <svg className="heart-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <path d="M12 21.35L10.55 20.03C5.4 15.36 2 12.28 2 8.5C2 5.42 4.42 3 7.5 3C9.24 3 10.91 3.81 12 5.09C13.09 3.81 14.76 3 16.5 3C19.58 3 22 5.42 22 8.5C22 12.28 18.6 15.36 13.45 20.04L12 21.35Z" stroke="#B08D57" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                            </svg>
+                        </div>
+                    </>
                 )}
-                <div className="script-title-wrapper">
-                    <h2 className="script-title">{t('hero.ambAmor')}</h2>
-                    <svg className="heart-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                        <path d="M12 21.35L10.55 20.03C5.4 15.36 2 12.28 2 8.5C2 5.42 4.42 3 7.5 3C9.24 3 10.91 3.81 12 5.09C13.09 3.81 14.76 3 16.5 3C19.58 3 22 5.42 22 8.5C22 12.28 18.6 15.36 13.45 20.04L12 21.35Z" stroke="#B08D57" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                </div>
 
                 <div className="tiny-heart" aria-hidden="true">
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="#B08D57" xmlns="http://www.w3.org/2000/svg">

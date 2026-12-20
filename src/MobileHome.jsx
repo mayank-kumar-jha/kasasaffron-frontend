@@ -424,7 +424,7 @@ export default function MobileHome() {
           {/* Decorative elements - scrolled with section */}
           <div className="mob-hero-deco-wrapper">
             <img src="/Images/LeftSide_Flower.png" className="mob-hero-deco mob-hero-deco-flower-l" alt="" aria-hidden="true" decoding="async" />
-            <img src="/Images/RightSide_Flower.png" className="mob-hero-deco mob-hero-deco-flower-r" alt="" aria-hidden="true" decoding="async" />
+            <img src={christmasTheme ? '/Images/RightSide_Flower_NoPetal.png' : '/Images/RightSide_Flower.png'} className="mob-hero-deco mob-hero-deco-flower-r" alt="" aria-hidden="true" decoding="async" />
             <img src="/Images/RightSide_SaffronCup.png" className="mob-hero-deco mob-hero-deco-cup" alt="" aria-hidden="true" decoding="async" />
             <img src="/Images/RightSide_Leaves.png" className="mob-hero-deco mob-hero-deco-leaves" alt="" aria-hidden="true" decoding="async" />
             <img src="/Images/RightSide_FlowerPetalBottom.png" className="mob-hero-deco" style={{ position: 'absolute', bottom: 'calc(2% + 100px)', left: '5%', width: '30vw', zIndex: 1 }} alt="" aria-hidden="true" decoding="async" />
@@ -464,15 +464,26 @@ export default function MobileHome() {
                 <span>{t('hero.handcrafted')}<br />{t('hero.pureSaffron')}</span>
               </div>
               {christmasTheme ? (
-                <div className="kasa-mob-title-trees">
-                  <FestiveChristmasTree className="kasa-mob-side-tree" />
-                  <h1 className="mob-hero-title" style={{ margin: 0 }}>{t('hero.croquetes')}</h1>
-                  <FestiveChristmasTree className="kasa-mob-side-tree" />
+                <div className="kasa-mob-heading-trees">
+                  <div className="kasa-mob-tree-slot">
+                    <FestiveChristmasTree className="kasa-mob-side-tree" />
+                    <span className="kasa-tree-ground-shadow" aria-hidden="true" />
+                  </div>
+                  <div className="kasa-mob-heading-stack">
+                    <h1 className="mob-hero-title">{t('hero.croquetes')}</h1>
+                    <h2 className="mob-hero-script">{t('hero.ambAmor')}</h2>
+                  </div>
+                  <div className="kasa-mob-tree-slot">
+                    <FestiveChristmasTree className="kasa-mob-side-tree" />
+                    <span className="kasa-tree-ground-shadow" aria-hidden="true" />
+                  </div>
                 </div>
               ) : (
-                <h1 className="mob-hero-title">{t('hero.croquetes')}</h1>
+                <>
+                  <h1 className="mob-hero-title">{t('hero.croquetes')}</h1>
+                  <h2 className="mob-hero-script">{t('hero.ambAmor')}</h2>
+                </>
               )}
-              <h2 className="mob-hero-script">{t('hero.ambAmor')}</h2>
               <p className="mob-hero-desc">
                 {t('hero.descLine1')} {t('hero.descLine2')} {t('hero.descLine3')} {t('hero.descLine4')}
               </p>
