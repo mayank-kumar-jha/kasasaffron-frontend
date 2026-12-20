@@ -2684,11 +2684,28 @@ body {
    CROSS-BROWSER COMPATIBILITY FIXES
    ══════════════════════════════════════════════════════════════ */
 
-/* Bug 5: Safe area padding for notched iPhones (iPhone X+, Dynamic Island) */
+/* Bug 5: Safe area offset for notched iPhones (iPhone X+, Dynamic Island).
+   Use `bottom` offset (NOT `padding-bottom`) so fixed-height circular icons stay centered. */
 @supports (padding-bottom: env(safe-area-inset-bottom)) {
-    .fixed.bottom-6,
-    .fixed.bottom-\[85px\] {
-        padding-bottom: env(safe-area-inset-bottom);
+    .kasa-fab-cart {
+        bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    }
+    .kasa-fab-whatsapp {
+        bottom: calc(85px + env(safe-area-inset-bottom, 0px));
+    }
+    .kasa-fab-whatsapp.kasa-fab-whatsapp-festive {
+        bottom: calc(108px + env(safe-area-inset-bottom, 0px));
+    }
+    @media (min-width: 640px) {
+        .kasa-fab-cart {
+            bottom: calc(32px + env(safe-area-inset-bottom, 0px));
+        }
+        .kasa-fab-whatsapp {
+            bottom: calc(105px + env(safe-area-inset-bottom, 0px));
+        }
+        .kasa-fab-whatsapp.kasa-fab-whatsapp-festive {
+            bottom: calc(134px + env(safe-area-inset-bottom, 0px));
+        }
     }
 }
 

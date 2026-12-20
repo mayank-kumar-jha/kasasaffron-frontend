@@ -564,10 +564,10 @@ export default function Checkout() {
 
           {/* Right Column */}
           <div className="w-full lg:w-[400px]">
-            <div className={`backdrop-blur-md rounded-3xl border p-6 md:p-8 sticky top-24 relative group transition-all duration-300 ${
+            <div className={`backdrop-blur-md rounded-3xl border p-6 md:p-8 sticky top-24 relative group overflow-hidden transition-all duration-300 ${
               christmasTheme
-                ? 'bg-gradient-to-b from-[#FFFDF9] via-[#FFF9F2] to-[#FCEEE5] border-[#B8893A]/45 shadow-[0_18px_46px_rgba(92,13,25,0.16)] ring-1 ring-[#E6C587]/55 overflow-visible'
-                : 'bg-white/90 border-white shadow-[0_8px_30px_rgba(0,0,0,0.05)] overflow-hidden'
+                ? 'bg-gradient-to-b from-[#FFFDF9] via-[#FFF9F2] to-[#FCEEE5] border-[#B8893A]/45 shadow-[0_18px_46px_rgba(92,13,25,0.16)] ring-1 ring-[#E6C587]/55'
+                : 'bg-white/90 border-white shadow-[0_8px_30px_rgba(0,0,0,0.05)]'
             }`}>
               {christmasTheme ? (
                 <>

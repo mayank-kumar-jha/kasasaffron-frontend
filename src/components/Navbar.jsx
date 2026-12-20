@@ -109,7 +109,7 @@ export default function Navbar() {
                     href="https://wa.me/34681819652" 
                     target="_blank" 
                     rel="noopener noreferrer"
-                    className="fixed bottom-[85px] right-[29px] z-[110] flex items-center justify-center w-[40px] h-[40px] bg-[#25D366] rounded-full shadow-[0_4px_15px_rgba(37,211,102,0.4)] text-white hover:scale-110 transition-all duration-300 pointer-events-auto"
+                    className={`kasa-fab-whatsapp fixed ${christmasTheme ? 'kasa-fab-whatsapp-festive bottom-[108px]' : 'bottom-[85px]'} right-[29px] z-[110] flex items-center justify-center w-[40px] h-[40px] bg-[#25D366] rounded-full shadow-[0_4px_15px_rgba(37,211,102,0.4)] text-white hover:scale-110 transition-all duration-300 pointer-events-auto`}
                     aria-label="Chat on WhatsApp"
                 >
                     <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5">
@@ -118,7 +118,7 @@ export default function Navbar() {
                 </a>
 
                 {/* Fixed Cart Icon */}
-                <Link to="/checkout" className={`fixed bottom-6 right-6 z-[110] flex items-center justify-center w-[50px] h-[50px] bg-[#370611] rounded-full shadow-[0_8px_25px_rgba(0,0,0,0.4)] text-[#E6C587] hover:text-white hover:bg-[#560015] transition-all duration-300 border border-[#E6C587]/30 group pointer-events-auto ${christmasTheme ? 'kasa-festive-cart-btn' : ''}`} aria-label={christmasTheme ? 'Festive Shopping Cart' : 'Shopping Cart'}>
+                <Link to="/checkout" className={`kasa-fab-cart fixed bottom-6 right-6 z-[110] flex items-center justify-center w-[50px] h-[50px] bg-[#370611] rounded-full shadow-[0_8px_25px_rgba(0,0,0,0.4)] text-[#E6C587] hover:text-white hover:bg-[#560015] transition-all duration-300 border border-[#E6C587]/30 group pointer-events-auto ${christmasTheme ? 'kasa-festive-cart-btn' : ''}`} aria-label={christmasTheme ? 'Festive Shopping Cart' : 'Shopping Cart'}>
                     {christmasTheme && (
                         <ChristmasSantaHat
                             style={{
@@ -290,7 +290,7 @@ export default function Navbar() {
                 href="https://wa.me/34681819652" 
                 target="_blank" 
                 rel="noopener noreferrer"
-                className="fixed bottom-[85px] right-[29px] sm:bottom-[105px] sm:right-[38px] z-[110] flex items-center justify-center w-[40px] h-[40px] sm:w-[45px] sm:h-[45px] bg-[#25D366] rounded-full shadow-[0_4px_15px_rgba(37,211,102,0.4)] text-white hover:scale-110 transition-all duration-300 pointer-events-auto"
+                className={`kasa-fab-whatsapp fixed ${christmasTheme ? 'kasa-fab-whatsapp-festive bottom-[108px] sm:bottom-[134px]' : 'bottom-[85px] sm:bottom-[105px]'} right-[29px] sm:right-[39px] z-[110] flex items-center justify-center w-[40px] h-[40px] sm:w-[45px] sm:h-[45px] bg-[#25D366] rounded-full shadow-[0_4px_15px_rgba(37,211,102,0.4)] text-white hover:scale-110 transition-all duration-300 pointer-events-auto`}
                 aria-label="Chat on WhatsApp"
             >
                 <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5 sm:w-6 sm:h-6">
@@ -299,7 +299,7 @@ export default function Navbar() {
             </a>
 
             {/* Fixed Cart Icon at Bottom Right - Always visible */}
-            <Link to="/checkout" className={`fixed bottom-6 right-6 sm:bottom-8 sm:right-8 z-[110] flex items-center justify-center w-[50px] h-[50px] sm:w-[60px] sm:h-[60px] bg-[#370611] rounded-full shadow-[0_8px_25px_rgba(0,0,0,0.4)] text-[#E6C587] hover:text-white hover:bg-[#560015] transition-all duration-300 border border-[#E6C587]/30 group pointer-events-auto hover:-translate-y-1 ${christmasTheme ? 'kasa-festive-cart-btn' : ''}`} aria-label={christmasTheme ? 'Festive Shopping Cart' : 'Shopping Cart'}>
+            <Link to="/checkout" className={`kasa-fab-cart fixed bottom-6 right-6 sm:bottom-8 sm:right-8 z-[110] flex items-center justify-center w-[50px] h-[50px] sm:w-[60px] sm:h-[60px] bg-[#370611] rounded-full shadow-[0_8px_25px_rgba(0,0,0,0.4)] text-[#E6C587] hover:text-white hover:bg-[#560015] transition-all duration-300 border border-[#E6C587]/30 group pointer-events-auto hover:-translate-y-1 ${christmasTheme ? 'kasa-festive-cart-btn' : ''}`} aria-label={christmasTheme ? 'Festive Shopping Cart' : 'Shopping Cart'}>
                 {christmasTheme && (
                     <ChristmasSantaHat
                         style={{
