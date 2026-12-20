@@ -382,38 +382,6 @@ body {
   z-index: 1;
 }
 
-.kasa-mob-heading-trees {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: clamp(4px, 1.5vw, 10px);
-  max-width: 100%;
-}
-
-.kasa-mob-heading-stack {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-width: 0;
-}
-
-.kasa-mob-tree-slot {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  flex-shrink: 0;
-}
-
-.kasa-mob-side-tree {
-  height: clamp(58px, 15.5vw, 94px);
-  width: auto;
-  display: block;
-  position: relative;
-  z-index: 2;
-  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.42));
-}
-
 .kasa-bell-swing-left {
   animation: kasaBellSwingLeft 3.4s ease-in-out infinite;
 }

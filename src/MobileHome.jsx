@@ -4,7 +4,6 @@ import { useAdmin } from './context/AdminContext';
 import { Link } from 'react-router-dom';
 import ContactModal from './components/ContactModal';
 import Footer from './components/Footer';
-import { FestiveChristmasTree } from './components/ChristmasCartDecor';
 /* ── SVG Icons ── */
 const LeafIcon = () => (
   <svg viewBox="0 0 32 32" fill="none" stroke="#B8893A" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" width="28" height="28">
@@ -463,27 +462,8 @@ export default function MobileHome() {
                 </svg>
                 <span>{t('hero.handcrafted')}<br />{t('hero.pureSaffron')}</span>
               </div>
-              {christmasTheme ? (
-                <div className="kasa-mob-heading-trees">
-                  <div className="kasa-mob-tree-slot">
-                    <FestiveChristmasTree className="kasa-mob-side-tree" />
-                    <span className="kasa-tree-ground-shadow" aria-hidden="true" />
-                  </div>
-                  <div className="kasa-mob-heading-stack">
-                    <h1 className="mob-hero-title">{t('hero.croquetes')}</h1>
-                    <h2 className="mob-hero-script">{t('hero.ambAmor')}</h2>
-                  </div>
-                  <div className="kasa-mob-tree-slot">
-                    <FestiveChristmasTree className="kasa-mob-side-tree" />
-                    <span className="kasa-tree-ground-shadow" aria-hidden="true" />
-                  </div>
-                </div>
-              ) : (
-                <>
-                  <h1 className="mob-hero-title">{t('hero.croquetes')}</h1>
-                  <h2 className="mob-hero-script">{t('hero.ambAmor')}</h2>
-                </>
-              )}
+              <h1 className="mob-hero-title">{t('hero.croquetes')}</h1>
+              <h2 className="mob-hero-script">{t('hero.ambAmor')}</h2>
               <p className="mob-hero-desc">
                 {t('hero.descLine1')} {t('hero.descLine2')} {t('hero.descLine3')} {t('hero.descLine4')}
               </p>
