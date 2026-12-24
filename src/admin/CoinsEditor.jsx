@@ -77,6 +77,7 @@ export default function CoinsEditor() {
         coinsPerReward: Number(form.coinsPerReward),
         minOrderToEarn: Number(form.minOrderToEarn),
       });
+      if (form.enabled) setReady(true);
       setMessage({ text: form.enabled ? 'Saved. Coins are live on the website.' : 'Saved. Coins are switched off.', ok: true });
     } catch (err) {
       setMessage({ text: errorText(err), ok: false });
@@ -113,8 +114,7 @@ export default function CoinsEditor() {
       {loadError && <p className="text-red-400 text-sm">Could not load coin settings: {loadError}</p>}
       {!ready && (
         <p className="mb-6 max-w-2xl rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-200 text-sm p-4">
-          The coin table is not in the database yet, so coins cannot be switched on. Run the file
-          prisma/migrations/20261224000000_add_coin_transactions/migration.sql on the database once.
+          Coins are not set up in the database yet. Tick “Croquetta coins on” and press Save to set them up.
         </p>
       )}
       {message.text && (
