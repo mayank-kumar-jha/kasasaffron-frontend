@@ -3,7 +3,7 @@ import api from './client.js';
 // ─── Products / Flavours ────────────────────────────────────────────────────
 
 export const adminGetProducts = async () => {
-  const { data } = await api.get(`/products?all=true&t=${Date.now()}`);
+  const { data } = await api.get(`/products?all=true&limit=100&t=${Date.now()}`);
   return data;
 };
 
@@ -133,6 +133,28 @@ export const adminGetContacts = async () => {
 
 export const adminUpdateContactStatus = async (id, status) => {
   const { data } = await api.patch(`/contacts/${id}/status`, { status });
+  return data;
+};
+
+// ─── Croquetta Coins ─────────────────────────────────────────────────────────
+
+export const adminGetCoinSettings = async () => {
+  const { data } = await api.get(`/admin/coins?t=${Date.now()}`);
+  return data;
+};
+
+export const adminSaveCoinSettings = async (settings) => {
+  const { data } = await api.put('/admin/coins', settings);
+  return data;
+};
+
+export const adminGetCoinCustomers = async () => {
+  const { data } = await api.get(`/admin/coins/customers?t=${Date.now()}`);
+  return data;
+};
+
+export const adminAdjustCoins = async (adjustment) => {
+  const { data } = await api.post('/admin/coins/adjust', adjustment);
   return data;
 };
 

@@ -429,5 +429,22 @@
     "exploreMore": "Explorar Otros Sabores Artesanales",
     "viewAll": "Ver los {{count}} Sabores",
     "viewRecipe": "Ver Detalles"
+  },
+  "coins": {
+    "name": "Croqueta Coins",
+    "balance": "{{count}} monedas",
+    "earnLine": "Ganarás {{count}} monedas con este pedido",
+    "earnMin": "Añade €{{amount}} más para ganar {{count}} monedas",
+    "progress": "{{balance}} de {{cost}} monedas para un pack de {{size}} gratis",
+    "claim": "Elige tu pack de {{size}} gratis",
+    "none": "Esta vez no",
+    "free": "Gratis",
+    "freeWith": "Gratis con {{cost}} monedas",
+    "guest": "Inicia sesión para acumular monedas: {{count}} con cada pedido, y con {{cost}} monedas tienes un pack de {{size}} gratis.",
+    "needPurchase": "Añade al menos un pack a tu cesta para canjear el gratuito.",
+    "earned": "¡Has ganado {{count}} monedas!",
+    "spent": "{{count}} monedas usadas",
+    "claimBtn": "Pedir mi pack gratis",
+    "freeSuccess": "Tu pack gratis está pedido. Lo prepararemos para la recogida."
   }
 }

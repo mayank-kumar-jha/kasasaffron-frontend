@@ -11,6 +11,10 @@ import {
   FestiveCornerSnowflake,
 } from './components/ChristmasCartDecor';
 import api from './api/client';
+import CoinsPanel from './components/CoinsPanel';
+import CroquettaCoin from './components/CroquettaCoin';
+import { COINS_CHANGED, useCoins } from './components/useCoins';
+import { getFlavourImage } from './utils/flavourImages';
 import { loadStripe } from '@stripe/stripe-js';
 import { Elements, CardElement, useStripe, useElements } from '@stripe/react-stripe-js';
 
@@ -107,7 +111,12 @@ function StripePaymentForm({ clientSecret, total, onPaymentSuccess, onPaymentErr
 export default function Checkout() {
   const { t, i18n } = useTranslation();
   const { cartItems, cartSubtotal, updateQuantity, removeFromCart, clearCart } = useCart();
-  const { christmasTheme } = useAdmin();
+  const { christmasTheme, flavours } = useAdmin();
+  const coins = useCoins();
+  const [rewardId, setRewardId] = useState('');
+  const [freeOrder, setFreeOrder] = useState(false);
+  const [coinsUsed, setCoinsUsed] = useState(0);
+  const [coinsEarned, setCoinsEarned] = useState(0);
   const navigate = useNavigate();
   const [user, setUser] = useState(getCurrentUserLocal());
 
@@ -150,8 +159,24 @@ export default function Checkout() {
   const [paymentTxId, setPaymentTxId] = useState('');
   const [formErrors, setFormErrors] = useState({});
 
+  // The thank-you screen is short, so bring it into view
+  useEffect(() => {
+    if (step === 'success') window.scrollTo(0, 0);
+  }, [step]);
+
   const vat = cartSubtotal * 0.10;
   const total = cartSubtotal + vat;
+
+  // Free pack paid for with croquetta coins
+  const nameOf = (flavour) => flavour.name?.[i18n.language] || flavour.name?.en || flavour.name?.es || flavour.spanishName;
+  const eligibleIds = coins.config?.eligibleProductIds || [];
+  const rewardOptions = (flavours || []).filter((f) => typeof f.id === 'string'
+    && (!f.status || f.status === 'ACTIVE')
+    && (eligibleIds.length === 0 || eligibleIds.includes(f.id)));
+  const canClaim = Boolean(user && coins.enabled
+    && coins.balance >= coins.config.coinsPerReward
+    && (cartItems.length > 0 || coins.config.allowFreeOnlyOrder));
+  const reward = canClaim ? rewardOptions.find((f) => f.id === rewardId) : undefined;
 
   // Removed the strict on-mount redirect so guests can view their cart items
 
@@ -215,10 +240,20 @@ export default function Checkout() {
 
       const { data } = await api.post('/orders/checkout', {
         items: checkoutItems,
+        rewardProductId: reward?.id,
         notes: `Pickup: ${formData.pickupDate}. Notes: ${formData.notes}`
       });
 
-      if (data?.data?.clientSecret) {
+      setCoinsUsed(reward ? coins.config.coinsPerReward : 0);
+
+      if (data?.data?.free) {
+        // Only the free pack: nothing to pay
+        setOrderId(data.data.orderId);
+        setFreeOrder(true);
+        clearCart();
+        setStep('success');
+        window.dispatchEvent(new Event(COINS_CHANGED));
+      } else if (data?.data?.clientSecret) {
         setClientSecret(data.data.clientSecret);
         setOrderId(data.data.orderId);
         setStep('payment');
@@ -237,7 +272,9 @@ export default function Checkout() {
     
     // Explicitly confirm payment with backend in case webhook is delayed or misses
     try {
-      await api.post('/orders/confirm-payment', { paymentIntentId: txId, orderId });
+      const { data } = await api.post('/orders/confirm-payment', { paymentIntentId: txId, orderId });
+      setCoinsEarned(data?.data?.coinsEarned || 0);
+      window.dispatchEvent(new Event(COINS_CHANGED));
     } catch (err) {
       console.error('Failed to confirm payment status with backend:', err);
     }
@@ -286,7 +323,17 @@ export default function Checkout() {
           <h2 className="text-3xl font-serif text-[#4A0E1A] mb-2" style={{ fontFamily: "'Cinzel', serif" }}>
             {t('checkout.thankYou', 'Thank You!')}
           </h2>
-          <p className="text-[#4A0E1A]/80 mb-6 text-sm">{t('checkout.successDescription', 'Your payment was processed successfully. Your Spanish gourmet croquetas will be prepared for pickup.')}</p>
+          <p className="text-[#4A0E1A]/80 mb-6 text-sm">{freeOrder ? t('coins.freeSuccess') : t('checkout.successDescription', 'Your payment was processed successfully. Your Spanish gourmet croquetas will be prepared for pickup.')}</p>
+
+          {(coinsEarned > 0 || coinsUsed > 0) && (
+            <div className="flex items-center gap-2 mb-6 text-sm font-bold text-[#B8893A]">
+              <CroquettaCoin size={28} />
+              <span>
+                {coinsEarned > 0 && <span className="block">{t('coins.earned', { count: coinsEarned })}</span>}
+                {coinsUsed > 0 && <span className="block">{t('coins.spent', { count: coinsUsed })}</span>}
+              </span>
+            </div>
+          )}
           
           <div className="w-full bg-[#FFFDF7] border border-[#E6C587]/30 rounded-xl p-5 mb-8 text-left space-y-3">
             <div>
@@ -528,7 +575,7 @@ export default function Checkout() {
 
                 <button
                   type="submit"
-                  disabled={cartItems.length === 0 || loading || Object.values(formErrors).some(err => err)}
+                  disabled={(cartItems.length === 0 && !reward) || loading || Object.values(formErrors).some(err => err)}
                   className="w-full bg-gradient-to-r from-saffron to-saffron-dark text-white py-4 rounded-xl font-bold flex items-center justify-center gap-2 transition-all duration-300 shadow-[0_4px_15px_rgba(189,86,26,0.3)] hover:shadow-[0_8px_25px_rgba(189,86,26,0.4)] hover:-translate-y-1 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none disabled:shadow-none cursor-pointer group"
                 >
                   {loading ? (
@@ -536,7 +583,7 @@ export default function Checkout() {
                   ) : (
                     <svg className="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
                   )}
-                  {loading ? t('checkout.processing') : (!user ? t('checkout.signInToProceed') : t('checkout.proceedBtn'))}
+                  {loading ? t('checkout.processing') : (!user ? t('checkout.signInToProceed') : (reward && cartItems.length === 0 ? t('coins.claimBtn') : t('checkout.proceedBtn')))}
                 </button>
               </form>
             ) : (
@@ -604,7 +651,20 @@ export default function Checkout() {
 
               {/* Cart Items */}
               <div className="space-y-4 mb-6 max-h-[300px] overflow-y-auto pr-1 relative z-10">
+                {reward && (
+                  <div className="flex items-center gap-4">
+                    <div className="w-12 h-12 rounded-lg overflow-hidden bg-gray-100 flex-shrink-0">
+                      <img src={getFlavourImage(reward)} alt={nameOf(reward)} className="w-full h-full object-cover" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <h4 className="font-bold text-[#4A0E1A] text-xs truncate">{nameOf(reward)}</h4>
+                      <p className="text-[#4A0E1A]/60 text-[10px] mt-1">{coins.config.rewardSize} · {t('coins.freeWith', { cost: coins.config.coinsPerReward })}</p>
+                    </div>
+                    <p className="font-bold text-green-700 text-xs uppercase">{t('coins.free')}</p>
+                  </div>
+                )}
                 {cartItems.length === 0 ? (
+                  reward ? null :
                   christmasTheme ? (
                     <div className="rounded-2xl bg-gradient-to-b from-[#FFFDF9]/90 to-[#F9ECE3]/75 border border-[#B8893A]/25 p-6 text-center shadow-inner">
                       <div className="mb-3 flex justify-center">
@@ -676,6 +736,18 @@ export default function Checkout() {
                   ))
                 )}
               </div>
+
+              <CoinsPanel
+                coins={coins}
+                signedIn={Boolean(user)}
+                total={total}
+                hasItems={cartItems.length > 0}
+                options={rewardOptions}
+                rewardId={rewardId}
+                onPick={setRewardId}
+                locked={step !== 'details'}
+                nameOf={nameOf}
+              />
 
               {/* Selected Date Echo */}
               {formData.pickupDate && (

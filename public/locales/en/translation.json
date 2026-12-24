@@ -429,5 +429,22 @@
     "exploreMore": "Explore Other Handcrafted Flavours",
     "viewAll": "View All {{count}} Flavours",
     "viewRecipe": "View Details"
+  },
+  "coins": {
+    "name": "Croquetta Coins",
+    "balance": "{{count}} coins",
+    "earnLine": "You'll earn {{count}} coins with this order",
+    "earnMin": "Add €{{amount}} more to earn {{count}} coins",
+    "progress": "{{balance}} of {{cost}} coins for a free {{size}} pack",
+    "claim": "Choose your free {{size}} pack",
+    "none": "Not this time",
+    "free": "Free",
+    "freeWith": "Free with {{cost}} coins",
+    "guest": "Sign in to collect coins: {{count}} with every order, and {{cost}} coins gets you a free {{size}} pack.",
+    "needPurchase": "Add at least one pack to your basket to claim your free one.",
+    "earned": "You earned {{count}} coins!",
+    "spent": "{{count}} coins used",
+    "claimBtn": "Order my free pack",
+    "freeSuccess": "Your free pack is ordered. We will prepare it for pickup."
   }
 }

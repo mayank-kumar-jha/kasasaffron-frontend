@@ -429,5 +429,22 @@
     "exploreMore": "Explorar Altres Sabors Artesanals",
     "viewAll": "Veure els {{count}} Sabors",
     "viewRecipe": "Veure Detalls"
+  },
+  "coins": {
+    "name": "Croqueta Coins",
+    "balance": "{{count}} monedes",
+    "earnLine": "Guanyaràs {{count}} monedes amb aquesta comanda",
+    "earnMin": "Afegeix €{{amount}} més per guanyar {{count}} monedes",
+    "progress": "{{balance}} de {{cost}} monedes per a un paquet de {{size}} de franc",
+    "claim": "Tria el teu paquet de {{size}} de franc",
+    "none": "Aquest cop no",
+    "free": "De franc",
+    "freeWith": "De franc amb {{cost}} monedes",
+    "guest": "Inicia la sessió per acumular monedes: {{count}} amb cada comanda, i amb {{cost}} monedes tens un paquet de {{size}} de franc.",
+    "needPurchase": "Afegeix almenys un paquet a la cistella per bescanviar el gratuït.",
+    "earned": "Has guanyat {{count}} monedes!",
+    "spent": "{{count}} monedes utilitzades",
+    "claimBtn": "Demanar el meu paquet de franc",
+    "freeSuccess": "El teu paquet de franc està demanat. El prepararem per a la recollida."
   }
 }

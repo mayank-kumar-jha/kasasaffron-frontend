@@ -121,6 +121,7 @@ const GalleryEditor = React.lazy(() => import('./admin/GalleryEditor'));
 const AboutEditor = React.lazy(() => import('./admin/AboutEditor'));
 const BroadcastEditor = React.lazy(() => import('./admin/BroadcastEditor'));
 const AdminSettings = React.lazy(() => import('./admin/AdminSettings'));
+const CoinsEditor = React.lazy(() => import('./admin/CoinsEditor'));
 
 const LiveSheets = React.lazy(() => import('./admin/LiveSheets'));
 
@@ -150,6 +151,7 @@ function AdminSection() {
         <Route path="/admin/gallery" element={<AdminLayout><GalleryEditor /></AdminLayout>} />
         <Route path="/admin/about" element={<AdminLayout><AboutEditor /></AdminLayout>} />
         {/* <Route path="/admin/broadcast" element={<AdminLayout><BroadcastEditor /></AdminLayout>} /> */}
+        <Route path="/admin/coins" element={<AdminLayout><CoinsEditor /></AdminLayout>} />
         <Route path="/admin/settings" element={<AdminLayout><AdminSettings /></AdminLayout>} />
         <Route path="*" element={<Navigate to="/admin/login" replace />} />
       </Routes>

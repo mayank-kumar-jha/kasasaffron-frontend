@@ -4,11 +4,14 @@ import { useTranslation } from 'react-i18next';
 import { useCart } from '../context/CartContext';
 import { useAdmin } from '../context/AdminContext';
 import { getCurrentUserLocal, logout } from '../api/auth.service';
+import CroquettaCoin from './CroquettaCoin';
+import { useCoins } from './useCoins';
 import ChristmasSantaHat from './ChristmasSantaHat';
 
 export default function Navbar() {
     const { t, i18n } = useTranslation();
     const { cartTotalItems } = useCart();
+    const coins = useCoins();
     const { christmasTheme } = useAdmin();
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const [isMobile, setIsMobile] = useState(typeof window !== 'undefined' ? window.innerWidth <= 1024 : false);
@@ -84,7 +87,13 @@ export default function Navbar() {
 
                     {/* Right: Profile / Sign-in */}
                     {user ? (
-                        <Link to="/auth" className="mob-profile-btn">
+                        <Link to="/auth" className="mob-profile-btn relative">
+                            {coins.enabled && (
+                                <span className="absolute -bottom-2.5 left-1/2 -translate-x-1/2 z-10 flex items-center gap-0.5 rounded-full bg-[#370611] border border-[#E6C587]/50 pl-0.5 pr-1.5 text-[10px] font-bold leading-4 text-[#E6C587] whitespace-nowrap" title={t('coins.name')}>
+                                    <CroquettaCoin size={14} />
+                                    {coins.balance}
+                                </span>
+                            )}
                             {user.avatar ? (
                                 <img src={user.avatar} alt="Profile" className="mob-profile-btn-avatar" />
                             ) : (
@@ -190,6 +199,12 @@ export default function Navbar() {
                                     )}
                                     <span className="text-[#E6C587] font-medium truncate text-lg">{user.name}</span>
                                 </div>
+                                {coins.enabled && (
+                                    <div className="flex items-center gap-2 w-full text-[#E6C587] text-sm font-semibold">
+                                        <CroquettaCoin size={24} />
+                                        {t('coins.balance', { count: coins.balance })}
+                                    </div>
+                                )}
                                 <button
                                     onClick={() => {
                                         setIsMobileMenuOpen(false);
@@ -246,6 +261,12 @@ export default function Navbar() {
                                 <div className="w-8 h-8 rounded-full bg-[#E6C587] text-[#140003] flex items-center justify-center font-bold text-sm uppercase">
                                     {user.name?.charAt(0) || 'U'}
                                 </div>
+                            )}
+                            {coins.enabled && (
+                                <span className="flex items-center gap-1 text-[#E6C587] text-sm font-bold" title={t('coins.name')}>
+                                    <CroquettaCoin size={22} />
+                                    {coins.balance}
+                                </span>
                             )}
                             <svg className={`w-4 h-4 text-[#E6C587] transition-transform duration-300 ${isDropdownOpen ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
