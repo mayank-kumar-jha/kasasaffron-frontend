@@ -12,7 +12,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 import { FLAVOURS, BENEFITS, PARTNERS, STATS, PROCESS } from './data/b2bData';
 import { getFlavourImage, getFlavourCardNumber } from './utils/flavourImages';
-import { isChorizoFlavour, withChorizoFlavour } from './data/chorizoFlavour';
+import { isLaunchFlavour, isSameLaunch, withLaunchFlavours } from './data/launchFlavours';
 import { getFlavourSlug } from './data/flavoursData';
 import NewFlavourBadge from './components/NewFlavourBadge';
 import AnimatedNumber from './components/B2b/AnimatedNumber';
@@ -39,7 +39,7 @@ export default function B2b() {
       ? { title: 'Croquetes gourmet per a restaurants i càtering a Barcelona', description: 'A Kasa Saffron preparem croquetes gourmet a Barcelona per a restaurants, hotels i serveis de càtering. Explica’ns què necessita el teu negoci i parlem de com podem col·laborar.' }
       : { title: 'Gourmet Croquettes for Restaurants & Catering in Barcelona', description: 'At Kasa Saffron, we make gourmet croquettes in Barcelona for restaurants, hotels and catering teams. Tell us what your kitchen needs and let’s talk about working together.' };
 
-  const displayFlavours = withChorizoFlavour(adminFlavours.length > 0 ? adminFlavours : FLAVOURS);
+  const displayFlavours = withLaunchFlavours(adminFlavours.length > 0 ? adminFlavours : FLAVOURS);
 
   const flavours = displayFlavours.map((f, i) => {
     const translationIndex = getFlavourCardNumber(f, i) - 1;
@@ -60,7 +60,7 @@ export default function B2b() {
 
     // Fallback to static b2bData if backend doesn't provide these
     const staticFlavour = FLAVOURS.find(sf => {
-      if (isChorizoFlavour(sf) || isChorizoFlavour(f)) return isChorizoFlavour(sf) && isChorizoFlavour(f);
+      if (isLaunchFlavour(sf) || isLaunchFlavour(f)) return isSameLaunch(sf, f);
       const sfNameEn = typeof sf.name === 'object' && sf.name !== null ? sf.name.en : sf.name;
       const fNameEn = typeof f.name === 'object' && f.name !== null ? f.name.en : f.name;
       if (sfNameEn === fNameEn) return true;
@@ -780,12 +780,12 @@ export default function B2b() {
               >
                 <NewFlavourBadge flavour={flavour} lang={seoLang} className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 z-20" />
                 <div className="relative bg-[#1c0005] border border-[#E6C587]/15 rounded-2xl overflow-hidden hover:border-[#E6C587]/45 hover:shadow-[0_15px_40px_rgba(0,0,0,0.5)] transition-all duration-500">
-                  {isChorizoFlavour(flavour) && <Link to={`/flavours/${getFlavourSlug(flavour, seoLang)}`} aria-label={flavour.name} className="absolute inset-0 z-10 rounded-2xl focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#E6C587]" />}
+                  {isLaunchFlavour(flavour) && <Link to={`/flavours/${getFlavourSlug(flavour, seoLang)}`} aria-label={flavour.name} className="absolute inset-0 z-10 rounded-2xl focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#E6C587]" />}
                   {/* Image */}
                   <div className="relative h-[160px] md:h-[180px] overflow-hidden">
                     <img
                       src={flavour.cardImage || flavour.image}
-                      alt={flavour.name}
+                      alt={flavour.imageAlt?.[seoLang === 'cat' ? 'ca' : seoLang] || flavour.name}
                       loading="lazy"
                       decoding="async"
                       className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
@@ -811,10 +811,12 @@ export default function B2b() {
                     </p>
 
                     {/* Flavor notes */}
-                    <div className="flex justify-center items-center gap-2 mb-2 min-h-[14px]">
-                      <span className="text-[7.5px] font-bold tracking-[0.15em] text-[#BD561A] uppercase font-sans">Notes:</span>
-                      <span className="text-[9.5px] text-[#f6e5dd]/90 font-sans italic">{flavour.notes || '—'}</span>
-                    </div>
+                    {flavour.notes && (
+                      <div className="flex justify-center items-center gap-2 mb-2 min-h-[14px]">
+                        <span className="text-[7.5px] font-bold tracking-[0.15em] text-[#BD561A] uppercase font-sans">Notes:</span>
+                        <span className="text-[9.5px] text-[#f6e5dd]/90 font-sans italic">{flavour.notes}</span>
+                      </div>
+                    )}
                     {/* Divider */}
                     <div className="w-12 h-[1px] bg-[#E6C587]/15 mb-2.5 mx-auto" />
                     {/* Ingredients */}

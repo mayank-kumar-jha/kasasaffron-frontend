@@ -5,7 +5,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Helmet } from 'react-helmet-async';
 import { useCart } from './context/CartContext';
 import { useAdmin } from './context/AdminContext';
-import { CHORIZO_UNAVAILABLE_LABELS, canOrderChorizo, isChorizoFlavour, withChorizoFlavour } from './data/chorizoFlavour';
+import { UNAVAILABLE_LABELS, canOrderFlavour, formatPrice, withCmsData } from './data/launchFlavours';
+import NutritionFacts from './components/NutritionFacts';
 import NewFlavourBadge from './components/NewFlavourBadge';
 import {
   FLAVOURS,
@@ -104,12 +105,7 @@ export default function FlavourDetail() {
 
   // Lookup flavour by slug
   const result = useMemo(() => getFlavourBySlug(slug), [slug]);
-  const cmsChorizo = adminFlavours.find(f => isChorizoFlavour(f) && (!f.status || f.status === 'ACTIVE'));
-  const chorizoAvailable = canOrderChorizo(adminFlavours, import.meta.env.DEV);
-  const flavour = useMemo(() => {
-    if (isChorizoFlavour(result?.flavour) && cmsChorizo) return withChorizoFlavour([cmsChorizo])[0];
-    return result?.flavour;
-  }, [result, cmsChorizo]);
+  const flavour = result ? withCmsData(result.flavour, adminFlavours) : undefined;
 
   // Active language is driven directly by i18n
   const currentLang = (i18n.language || 'en').split('-')[0];
@@ -133,7 +129,7 @@ export default function FlavourDetail() {
     if (targetSlug && window.location.pathname !== `/flavours/${targetSlug}`) {
       window.history.replaceState(null, '', `/flavours/${targetSlug}`);
     }
-  }, [currentLang, flavour]);
+  }, [currentLang, flavour?.id]);
 
   // If flavour not found
   if (!flavour) {
@@ -164,7 +160,7 @@ export default function FlavourDetail() {
 
   const price = selectedSize === '500g' ? flavour.price500g : flavour.price1kg;
   const pieces = selectedSize === '500g' ? '15 pcs' : '30 pcs';
-  const canOrder = !isChorizoFlavour(flavour) || chorizoAvailable;
+  const canOrder = canOrderFlavour(flavour, adminFlavours, import.meta.env.DEV);
 
   // Allergens & Ingredients
   const ae = getAllergenData(flavour);
@@ -174,13 +170,16 @@ export default function FlavourDetail() {
   const ingData = getIngredientsData(flavour);
   const ingHtml = ingData ? (ingData.ingredients[dbLang] || ingData.ingredients.en || '') : '';
 
-  const prepText = PREP_DATA.prep[dbLang] || PREP_DATA.prep.en;
-  const consText = PREP_DATA.cons[dbLang] || PREP_DATA.cons.en;
+  const prepText = flavour.preparation?.[dbLang] || PREP_DATA.prep[dbLang] || PREP_DATA.prep.en;
+  const consText = flavour.storage?.[dbLang] || PREP_DATA.cons[dbLang] || PREP_DATA.cons.en;
   const qtyObj = PREP_DATA.qty[selectedSize] || PREP_DATA.qty['1kg'];
   const qtyText = qtyObj[dbLang] || qtyObj.en;
 
   // Other flavours for navigation
-  const otherFlavours = FLAVOURS.filter(f => f.id !== result.flavour.id && (!isChorizoFlavour(f) || chorizoAvailable));
+  // Launch flavours are listed once they are registered in the CMS (or in local preview).
+  const otherFlavours = FLAVOURS.filter(f => f.id !== result.flavour.id
+    && (import.meta.env.DEV || canOrderFlavour(f, adminFlavours)));
+  const imageAlt = flavour.imageAlt?.[dbLang] || flavourName;
 
   // SEO strings
   const seoTitle = flavour.seo?.title?.[dbLang] || `${flavourName} | Gourmet Croquettes | Kasa Saffron`;
@@ -196,16 +195,17 @@ export default function FlavourDetail() {
     "name": flavourName,
     "image": [fullImageUrl],
     "description": flavourDesc,
-    "sku": `KS-CROQ-${flavour.id}-${selectedSize}`,
+    "sku": `KS-CROQ-${flavour.number ?? flavour.id}-${selectedSize}`,
     "brand": {
       "@type": "Brand",
       "name": "Kasa Saffron"
     },
-    "offers": {
+    // No offer is published while the price is unconfirmed.
+    "offers": price ? {
       "@type": "Offer",
       "url": canonicalUrl,
       "priceCurrency": "EUR",
-      "price": price.toFixed(2),
+      "price": Number(price).toFixed(2),
       "priceValidUntil": "2027-12-31",
       "availability": canOrder ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
       "itemCondition": "https://schema.org/NewCondition",
@@ -213,7 +213,7 @@ export default function FlavourDetail() {
         "@type": "Organization",
         "name": "Kasa Saffron S.L."
       }
-    },
+    } : undefined,
     "category": "Food & Beverage > Prepared Meals > Tapas & Croquettes"
   };
 
@@ -336,7 +336,8 @@ export default function FlavourDetail() {
               <div className="w-full aspect-[4/3] sm:aspect-[16/11] relative overflow-hidden">
                 <img
                   src={flavour.image}
-                  alt={flavourName}
+                  alt={imageAlt}
+                  style={{ objectPosition: flavour.imagePosition }}
                   className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                   loading="eager"
                   fetchpriority="high"
@@ -440,7 +441,7 @@ export default function FlavourDetail() {
                           {s.label}
                         </span>
                         <span className={`text-sm font-serif font-bold ${isSelected ? 'text-[#E6C587]' : 'text-white/80'}`}>
-                          €{s.price.toFixed(2)}
+                          €{formatPrice(s.price)}
                         </span>
                       </div>
                       <p className="text-[11px] text-white/50">{s.pcs} · Frozen Gastronomy</p>
@@ -481,7 +482,7 @@ export default function FlavourDetail() {
                   {t('flavourDetail.subtotal', 'Total Price')}
                 </span>
                 <span className="text-2xl sm:text-3xl font-serif text-[#E6C587] font-semibold leading-none">
-                  €{(price * selectedQuantity).toFixed(2)}
+                  €{formatPrice(price && price * selectedQuantity)}
                 </span>
               </div>
             </div>
@@ -504,7 +505,7 @@ export default function FlavourDetail() {
               >
                 {t('flavourDetail.checkoutNow', 'Order & Checkout')}
               </Link>
-            </div> : <p className="text-sm text-[#E6C587]/80">{CHORIZO_UNAVAILABLE_LABELS[dbLang]}</p>}
+            </div> : <p className="text-sm text-[#E6C587]/80">{UNAVAILABLE_LABELS[dbLang]}</p>}
 
             {/* Informational Tabs: Allergens / Ingredients / Preparation */}
             <div className="rounded-2xl border border-[#E6C587]/20 bg-[#160004]/80 overflow-hidden mt-2">
@@ -601,6 +602,8 @@ export default function FlavourDetail() {
                         />
                       </div>
                     )}
+
+                    <NutritionFacts nutrition={flavour.nutrition} lang={dbLang} className="pt-3 border-t border-[#E6C587]/10 text-xs text-[#f6e5dd]/80" titleClassName="text-[9.5px] text-[#E6C587]" />
                   </div>
                 )}
 
@@ -663,7 +666,7 @@ export default function FlavourDetail() {
               to="/flavours"
               className="text-xs font-bold text-[#E6C587] hover:underline flex items-center gap-1 uppercase tracking-wider"
             >
-              <span>{t('flavourDetail.viewAll', 'View All 8 Flavours')}</span>
+              <span>{t('flavourDetail.viewAll', { count: otherFlavours.length + 1, defaultValue: 'View All {{count}} Flavours' })}</span>
               <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
             </Link>
           </div>
@@ -683,13 +686,14 @@ export default function FlavourDetail() {
                   <div className="relative aspect-[4/3] overflow-hidden bg-black/40">
                     <img
                       src={other.image}
-                      alt={otherName}
+                      alt={other.imageAlt?.[dbLang] || otherName}
+                      style={{ objectPosition: other.imagePosition }}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                       loading="lazy"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#1a0004] via-transparent to-transparent" />
                     <span className="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-sm text-[#E6C587] text-[9px] font-bold font-mono">
-                      €{other.price1kg.toFixed(2)}/kg
+                      €{formatPrice(other.price1kg)}/kg
                     </span>
                   </div>
                   <div className="p-4 flex-1 flex flex-col justify-between">

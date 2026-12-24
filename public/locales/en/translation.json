@@ -90,7 +90,7 @@
     "sec2Title": "Why Choose KasaSaffron",
     "sec3Badge": "••• By The Numbers •••",
     "sec4Badge": "••• Our Catalogue •••",
-    "sec4Title": "Eight Signature Flavours",
+    "sec4Title": "Ten Signature Flavours",
     "sec4Desc": "Each croqueta is handcrafted using time-honoured techniques and the finest natural ingredients.",
     "sec4Scroll": "Scroll to explore",
     "sec5Badge": "••• Who We Serve •••",
@@ -427,7 +427,7 @@
     "netQty": "Net Quantity",
     "catalogue": "Complete Collection",
     "exploreMore": "Explore Other Handcrafted Flavours",
-    "viewAll": "View All 8 Flavours",
+    "viewAll": "View All {{count}} Flavours",
     "viewRecipe": "View Details"
   }
 }

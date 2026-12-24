@@ -1,7 +1,9 @@
 // Full data, multilingual content, SEO metadata, and allergen profiles for Kasa Saffron Gourmet Croquettes
 import { CHORIZO_FLAVOUR, CHORIZO_ALLERGENS, CHORIZO_INGREDIENTS } from './chorizoFlavour.js';
+import { PEREJIL_FLAVOUR, PEREJIL_ALLERGENS, PEREJIL_INGREDIENTS } from './perejilFlavour.js';
 
 export const FLAVOURS = [
+  PEREJIL_FLAVOUR,
   CHORIZO_FLAVOUR,
   {
     id: 1,
@@ -447,6 +449,7 @@ export const FLAVOURS = [
 
 /* ─── Allergen Data according to ASPB Table ─── */
 export const ALLERGEN_DATA = [
+  PEREJIL_ALLERGENS,
   CHORIZO_ALLERGENS,
   {
     keywords: ['cod', 'bacalao', 'bacallà'],
@@ -582,6 +585,7 @@ export const PREP_DATA = {
 
 /* ─── Certified Full Ingredient Lists ─── */
 export const INGREDIENTS_DATA = [
+  PEREJIL_INGREDIENTS,
   CHORIZO_INGREDIENTS,
   {
     keywords: ['cod', 'bacalao', 'bacallà'],

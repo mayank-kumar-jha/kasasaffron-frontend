@@ -9,7 +9,10 @@ import SkeletonPage from './components/SkeletonPage';
 import SEO from './components/SEO';
 import { FLAVOUR_IMAGES, getFlavourImage, getFlavourCardNumber } from './utils/flavourImages';
 import { getFlavourSlug } from './data/flavoursData';
-import { CHORIZO_ALLERGENS, CHORIZO_INGREDIENTS, CHORIZO_UNAVAILABLE_LABELS, canOrderChorizo, hasNewFlavourBadge, isChorizoFlavour, withChorizoFlavour } from './data/chorizoFlavour';
+import { CHORIZO_ALLERGENS, CHORIZO_INGREDIENTS } from './data/chorizoFlavour';
+import { PEREJIL_ALLERGENS, PEREJIL_INGREDIENTS } from './data/perejilFlavour';
+import { UNAVAILABLE_LABELS, canOrderFlavour, findLaunch, formatPrice, hasNewFlavourBadge, isLaunchFlavour, isSameLaunch, withLaunchFlavours } from './data/launchFlavours';
+import NutritionFacts from './components/NutritionFacts';
 import NewFlavourBadge from './components/NewFlavourBadge';
 
 const FLAVOURS = [
@@ -114,6 +117,7 @@ const FLAVOURS = [
 /* â”€â”€â”€ Allergen data per flavour â€” matched by name keyword â”€â”€â”€ */
 /* ─── Allergen data per flavour according to ASPB table ─── */
 const ALLERGEN_DATA = [
+  PEREJIL_ALLERGENS,
   CHORIZO_ALLERGENS,
   {
     keywords: ['cod', 'bacalao', 'bacallà'],
@@ -249,6 +253,7 @@ const PREP_DATA = {
 
 /* ─── Full Certified Ingredient Lists (with compound brackets & HTML <strong> for allergens) ─── */
 const INGREDIENTS_DATA = [
+  PEREJIL_INGREDIENTS,
   CHORIZO_INGREDIENTS,
   {
     keywords: ['cod', 'bacalao', 'bacallà'],
@@ -512,7 +517,7 @@ const MobileCard = React.memo(function MobileCard({ flavour, index, isActive, di
   const displayTagline = tagline || t(`flavoursPage.items.${translationIndex}.tagline`);
   const displayDescription = description || t(`flavoursPage.items.${translationIndex}.description`);
   const absDiff = Math.abs(diff);
-  const isChorizo = isChorizoFlavour(flavour);
+  const isLaunch = isLaunchFlavour(flavour);
   const isNew = hasNewFlavourBadge(flavour);
 
   const offsetPct = diff * 90;
@@ -580,9 +585,9 @@ const MobileCard = React.memo(function MobileCard({ flavour, index, isActive, di
             <svg viewBox="0 0 10 10" className="w-1.5 h-1.5 text-[#E6C587] opacity-60" fill="currentColor"><polygon points="5,0 10,5 5,10 0,5"/></svg>
             <div className="h-px flex-1 bg-gradient-to-l from-transparent to-[#E6C587]/40"/>
           </div>
-          <p className="text-[8px] font-serif italic text-[#E6C587]/80 tracking-wider mb-0.5">{isChorizo ? displayName : flavour.spanishName}</p>
+          <p className="text-[8px] font-serif italic text-[#E6C587]/80 tracking-wider mb-0.5">{isLaunch ? displayName : flavour.spanishName}</p>
           <h3 className="text-[11px] font-bold text-white font-serif leading-snug tracking-wide">{displayName}</h3>
-          {isChorizo && <p className="text-[8px] leading-snug text-[#f6e5dd]/75 mt-1">{displayDescription}</p>}
+          {isLaunch && <p className="text-[8px] leading-snug text-[#f6e5dd]/75 mt-1">{displayDescription}</p>}
           <p className="text-[6px] text-[#E6C587]/30 font-bold tracking-widest uppercase mt-1.5">Kasa Saffron · #{getFlavourCardNumber(flavour, index)}</p>
         </div>
       </div>
@@ -605,8 +610,7 @@ export default function Flavours({ isPreloading = false }) {
 
   const { addToCart } = useCart();
   const { flavours, isDataLoading, isFlavoursLoading } = useAdmin();
-  const rawFlavours = withChorizoFlavour(flavours && flavours.length > 0 ? flavours : FLAVOURS);
-  const chorizoAvailable = canOrderChorizo(flavours, import.meta.env.DEV);
+  const rawFlavours = withLaunchFlavours(flavours && flavours.length > 0 ? flavours : FLAVOURS);
   const displayFlavours = rawFlavours.map(f => ({
     ...f,
     image: getFlavourImage(f),
@@ -759,7 +763,7 @@ export default function Flavours({ isPreloading = false }) {
             {isMobile ? (
               <div
                 className="relative w-full flex items-center justify-center select-none overflow-hidden"
-                style={{ height: displayFlavours.some(isChorizoFlavour) ? '350px' : '310px' }}
+                style={{ height: displayFlavours.some(isLaunchFlavour) ? '350px' : '310px' }}
                 onTouchStart={onTouchStart}
                 onTouchEnd={onTouchEnd}
               >
@@ -800,7 +804,7 @@ export default function Flavours({ isPreloading = false }) {
                   const displayName = nameStr || t(`flavoursPage.items.${translationIndex}.name`);
                   const displayTagline = taglineStr || t(`flavoursPage.items.${translationIndex}.tagline`);
                   const displayDescription = descStr || t(`flavoursPage.items.${translationIndex}.description`);
-                  const isChorizo = isChorizoFlavour(flavour);
+                  const isLaunch = isLaunchFlavour(flavour);
                   const isNew = hasNewFlavourBadge(flavour);
 
                   return (
@@ -874,12 +878,12 @@ export default function Flavours({ isPreloading = false }) {
                             </svg>
                           </div>
 
-                          <div className={`flex-1 flex items-center justify-center relative z-10 ${isChorizo ? 'my-0' : 'my-1'}`}>
+                          <div className={`flex-1 flex items-center justify-center relative z-10 ${isLaunch ? 'my-0' : 'my-1'}`}>
                             <div className="relative inline-flex items-center justify-center">
                               {/* Spinning dashed orbit ring */}
                               <motion.svg
                                 className="absolute text-[#E6C587] opacity-20 pointer-events-none"
-                                style={{ width: isChorizo ? (isTablet ? 100 : 112) : (isTablet ? 116 : 132), height: isChorizo ? (isTablet ? 100 : 112) : (isTablet ? 116 : 132) }}
+                                style={{ width: isLaunch ? (isTablet ? 100 : 112) : (isTablet ? 116 : 132), height: isLaunch ? (isTablet ? 100 : 112) : (isTablet ? 116 : 132) }}
                                 animate={{ rotate: 360 }}
                                 transition={{ repeat: Infinity, duration: 30, ease: 'linear' }}
                                 viewBox="0 0 100 100" fill="none"
@@ -894,7 +898,7 @@ export default function Flavours({ isPreloading = false }) {
                               <svg className="absolute text-[#E6C587] opacity-50 pointer-events-none w-2 h-2" style={{ left: '-3px', top: '50%', transform: 'translateY(-50%)' }} viewBox="0 0 8 8"><rect x="1" y="1" width="6" height="6" transform="rotate(45 4 4)" fill="currentColor"/></svg>
 
                               <div className="relative p-1 rounded-full border border-[#E6C587]/25 bg-[#2c0107]">
-                                <div className={`${isChorizo ? 'w-[74px] h-[74px] md:w-[84px] md:h-[84px]' : 'w-20 h-20 md:w-24 md:h-24'} rounded-full overflow-hidden border border-[#E6C587] shadow-md bg-[#1c0004]`}>
+                                <div className={`${isLaunch ? 'w-[74px] h-[74px] md:w-[84px] md:h-[84px]' : 'w-20 h-20 md:w-24 md:h-24'} rounded-full overflow-hidden border border-[#E6C587] shadow-md bg-[#1c0004]`}>
                                   <img src={flavour.cardImage || flavour.image} alt={displayName} loading="lazy" className="w-full h-full object-cover select-none" />
                                 </div>
                               </div>
@@ -903,7 +907,7 @@ export default function Flavours({ isPreloading = false }) {
 
                           <div className="text-center relative z-10">
                             {/* Ornamental divider */}
-                            <div className={`flex items-center justify-center gap-1.5 ${isChorizo ? 'mb-0.5' : 'mb-1.5'}`}>
+                            <div className={`flex items-center justify-center gap-1.5 ${isLaunch ? 'mb-0.5' : 'mb-1.5'}`}>
                               <svg className="w-6 h-[6px] text-[#E6C587] opacity-40" viewBox="0 0 24 6" fill="none">
                                 <path d="M0 3 L8 3" stroke="currentColor" strokeWidth="0.8"/>
                                 <polygon points="10,1 14,3 10,5" fill="currentColor" opacity="0.6"/>
@@ -916,9 +920,9 @@ export default function Flavours({ isPreloading = false }) {
                                 <path d="M16 3 L24 3" stroke="currentColor" strokeWidth="0.8"/>
                               </svg>
                             </div>
-                            <span className="text-[9px] sm:text-[10px] font-serif italic text-[#E6C587]/90 tracking-wide font-light block mb-1">{isChorizo ? displayName : (flavour.spanishName || t(`flavoursPage.items.${translationIndex}.spanishName`))}</span>
+                            <span className="text-[9px] sm:text-[10px] font-serif italic text-[#E6C587]/90 tracking-wide font-light block mb-1">{isLaunch ? displayName : (flavour.spanishName || t(`flavoursPage.items.${translationIndex}.spanishName`))}</span>
                             <h3 className="text-sm sm:text-base font-bold text-white font-serif tracking-wide text-center leading-tight">{displayName}</h3>
-                            {isChorizo && <p className="mt-1 text-[8px] md:text-[9px] text-[#f6e5dd]/85 leading-tight">{displayDescription}</p>}
+                            {isLaunch && <p className="mt-1 text-[8px] md:text-[9px] text-[#f6e5dd]/85 leading-tight">{displayDescription}</p>}
                           </div>
 
                           <div className="mt-1.5 flex justify-between items-center text-[6px] font-bold tracking-widest text-[#E6C587]/30 font-sans uppercase relative z-10">
@@ -1001,7 +1005,7 @@ export default function Flavours({ isPreloading = false }) {
                     }}
                     className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full border border-[#E6C587]/40 bg-[#E6C587]/10 text-[#E6C587] text-[11px] font-bold uppercase tracking-widest shadow-lg hover:bg-[#E6C587]/20 transition-colors active:scale-95 backdrop-blur-sm"
                   >
-                    {isChorizoFlavour(displayFlavours[activeIndex]) && !chorizoAvailable
+                    {!canOrderFlavour(displayFlavours[activeIndex], flavours, import.meta.env.DEV)
                       ? ({ en: 'View details', es: 'Ver detalles', ca: 'Veure detalls' }[dbLang] || 'View details')
                       : t('flavoursPage.addToOrder', 'Add to Order')}
                     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
@@ -1017,8 +1021,8 @@ export default function Flavours({ isPreloading = false }) {
       {/* ══ EXPANDED CARD MODAL ══ */}
       <AnimatePresence>
         {expandedCard && (() => {
-          const card = isChorizoFlavour(expandedCard) ? (displayFlavours.find(isChorizoFlavour) || expandedCard) : expandedCard;
-          const canOrder = !isChorizoFlavour(card) || chorizoAvailable;
+          const card = isLaunchFlavour(expandedCard) ? (displayFlavours.find(f => isSameLaunch(f, expandedCard)) || expandedCard) : expandedCard;
+          const canOrder = canOrderFlavour(card, flavours, import.meta.env.DEV);
           const handcraftedText = {
             en: "Handcrafted with Care",
             es: "Elaborado a Mano con Cuidado",
@@ -1098,8 +1102,8 @@ export default function Flavours({ isPreloading = false }) {
           
           const ingData = getIngredientsData(card);
           const ingHtml = ingData ? (ingData.ingredients[dbLang] || ingData.ingredients.en || '') : '';
-          const prepText = PREP_DATA.prep[dbLang] || PREP_DATA.prep.en;
-          const consText = PREP_DATA.cons[dbLang] || PREP_DATA.cons.en;
+          const prepText = card.preparation?.[dbLang] || PREP_DATA.prep[dbLang] || PREP_DATA.prep.en;
+          const consText = card.storage?.[dbLang] || PREP_DATA.cons[dbLang] || PREP_DATA.cons.en;
           const qtyObj = PREP_DATA.qty[selectedSize] || PREP_DATA.qty['500g'];
           const qtyText = qtyObj[dbLang] || qtyObj.en;
 
@@ -1112,7 +1116,11 @@ export default function Flavours({ isPreloading = false }) {
           const cardDesc = typeof card.description === 'object' && card.description !== null
             ? (card.description[dbLang] || card.description.en || '')
             : card.description;
-          const price = selectedSize === '500g' ? card.price500g || 12 : card.price1kg || 20;
+          // Launch flavours never fall back to a default price.
+          const price = (selectedSize === '500g' ? card.price500g : card.price1kg)
+            || (findLaunch(card) ? null : (selectedSize === '500g' ? 12 : 20));
+          const totalText = formatPrice(price && price * selectedQuantity);
+          const cardAlt = card.imageAlt?.[dbLang] || cardName;
           const handleAddToCart = () => {
             if (!canOrder) return;
             addToCart({ id: card.id, name: cardName, image: card.image, size: selectedSize, price, quantity: selectedQuantity });
@@ -1120,7 +1128,7 @@ export default function Flavours({ isPreloading = false }) {
           };
           const orderButtonLabel = canOrder
             ? (modalI18n.addToCart[dbLang] || modalI18n.addToCart.en)
-            : (CHORIZO_UNAVAILABLE_LABELS[dbLang] || CHORIZO_UNAVAILABLE_LABELS.en);
+            : (UNAVAILABLE_LABELS[dbLang] || UNAVAILABLE_LABELS.en);
 
           return (
             <div key="modal" className="fixed inset-0 z-[1000] flex items-end md:items-center justify-center p-0 md:p-6">
@@ -1138,7 +1146,7 @@ export default function Flavours({ isPreloading = false }) {
                     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
                   </button>
                   <div className="relative w-full shrink-0" style={{ height: '40vw', maxHeight: '170px', minHeight: '110px' }}>
-                    <img src={card.image} alt={cardName} className="w-full h-full object-cover" />
+                    <img src={card.image} alt={cardAlt} className="w-full h-full object-cover" style={{ objectPosition: card.imagePosition }} />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#08000f] via-[#08000f]/20 to-transparent" />
                     <div className="absolute bottom-0 left-0 px-5 pb-3">
                       <NewFlavourBadge flavour={card} lang={lang} compact className="mb-1.5" />
@@ -1226,6 +1234,8 @@ export default function Flavours({ isPreloading = false }) {
                       </p>
                     </div>
 
+                    <NutritionFacts nutrition={card.nutrition} lang={dbLang} className="p-3.5 rounded-xl bg-[#140003] border border-[#E6C587]/15 text-[9.5px] text-[#f6e5dd]/80" titleClassName="text-[8px] text-[#E6C587]" />
+
                     {/* Size Selector with Pieces */}
                     <div className="flex gap-3 items-end pt-1">
                       <div className="flex-1">
@@ -1258,7 +1268,7 @@ export default function Flavours({ isPreloading = false }) {
                     <div className="flex items-center justify-between gap-3">
                       <div>
                         <p className="text-[7px] font-bold text-[#E6C587]/35 uppercase tracking-widest mb-0.5">{modalI18n.total[dbLang] || modalI18n.total.en}</p>
-                        <span className="text-[1.6rem] font-serif text-[#E6C587] leading-none">€{(price * selectedQuantity).toFixed(2)}</span>
+                        <span className="text-[1.6rem] font-serif text-[#E6C587] leading-none">€{totalText}</span>
                       </div>
                       <button onClick={handleAddToCart} disabled={!canOrder}
                         className="flex-1 max-w-[175px] py-3 bg-[#E6C587] text-[#140003] text-[10.5px] font-bold tracking-widest uppercase rounded-full shadow-[0_4px_20px_rgba(230,197,135,0.25)] active:scale-95 transition-transform flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed">
@@ -1277,7 +1287,7 @@ export default function Flavours({ isPreloading = false }) {
                   style={{ height: 'min(90vh, 720px)' }} onClick={e => e.stopPropagation()}>
                   {/* Left: image */}
                   <div className="relative w-[36%] shrink-0 overflow-hidden rounded-l-[1.75rem]">
-                    <img src={card.image} alt={cardName} className="absolute inset-0 w-full h-full object-cover hover:scale-105 transition-transform duration-700 ease-out" />
+                    <img src={card.image} alt={cardAlt} style={{ objectPosition: card.imagePosition }} className="absolute inset-0 w-full h-full object-cover hover:scale-105 transition-transform duration-700 ease-out" />
                     <div className="absolute inset-0 bg-gradient-to-r from-transparent to-[#fdfaf5]/10" />
                     <div className="absolute bottom-6 left-6 px-4 py-2 bg-black/40 backdrop-blur-md border border-white/20 rounded-xl shadow-[0_8px_30px_rgba(0,0,0,0.5)] flex items-center gap-2">
                       <svg className="w-4 h-4 text-[#E6C587]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}><path strokeLinecap="round" strokeLinejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" /></svg>
@@ -1384,6 +1394,8 @@ export default function Flavours({ isPreloading = false }) {
                         </p>
                       </div>
 
+                      <NutritionFacts nutrition={card.nutrition} lang={dbLang} className="p-3.5 rounded-xl bg-white border border-[#2c0107]/8 text-[10px] text-[#2c0107]/75" titleClassName="text-[8.5px] text-[#BD561A]" />
+
                     </div>
 
                     {/* Bottom Bar: Size (with Pieces), Quantity, Price, Add to Cart */}
@@ -1417,7 +1429,7 @@ export default function Flavours({ isPreloading = false }) {
                       <div className="flex items-center justify-between gap-4 pt-3 border-t border-[#2c0107]/8">
                         <div>
                           <p className="text-[7.5px] font-bold text-[#2c0107]/35 uppercase tracking-widest mb-0.5">{modalI18n.total[dbLang] || modalI18n.total.en}</p>
-                          <span className="text-[1.8rem] font-serif text-[#140003] leading-none">€{(price * selectedQuantity).toFixed(2)}</span>
+                          <span className="text-[1.8rem] font-serif text-[#140003] leading-none">€{totalText}</span>
                         </div>
                         <button onClick={handleAddToCart} disabled={!canOrder}
                           className="group relative px-7 py-3 bg-[#2c0107] text-[#E6C587] text-[11px] font-bold tracking-[0.18em] uppercase rounded-xl overflow-hidden shadow-[0_8px_22px_rgba(44,1,7,0.25)] hover:shadow-[0_12px_30px_rgba(44,1,7,0.35)] transition-all duration-200 hover:-translate-y-0.5 flex items-center gap-2.5 disabled:opacity-60 disabled:cursor-not-allowed">

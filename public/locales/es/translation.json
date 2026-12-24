@@ -90,7 +90,7 @@
     "sec2Title": "Por Qué Elegir KasaSaffron",
     "sec3Badge": "••• En Números •••",
     "sec4Badge": "••• Nuestro Catálogo •••",
-    "sec4Title": "Ocho Sabores de Autor",
+    "sec4Title": "Diez Sabores de Autor",
     "sec4Desc": "Cada croqueta es elaborada a mano utilizando técnicas tradicionales y los mejores ingredientes naturales.",
     "sec4Scroll": "Desplaza para explorar",
     "sec5Badge": "••• A quién servimos •••",
@@ -427,7 +427,7 @@
     "netQty": "Cantidad Neta",
     "catalogue": "Colección Completa",
     "exploreMore": "Explorar Otros Sabores Artesanales",
-    "viewAll": "Ver los 8 Sabores",
+    "viewAll": "Ver los {{count}} Sabores",
     "viewRecipe": "Ver Detalles"
   }
 }

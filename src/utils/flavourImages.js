@@ -1,4 +1,6 @@
-import { CHORIZO_FLAVOUR, isChorizoFlavour } from '../data/chorizoFlavour.js';
+import { CHORIZO_FLAVOUR } from '../data/chorizoFlavour.js';
+import { PEREJIL_FLAVOUR } from '../data/perejilFlavour.js';
+import { findLaunch, isLaunchFlavour } from '../data/launchFlavours.js';
 
 export const FLAVOUR_IMAGES = {
   jamon: '/assets/flavours/croquetas-jamon-iberico-kasa-saffron.webp',
@@ -10,11 +12,13 @@ export const FLAVOUR_IMAGES = {
   cocido: '/assets/flavours/croquetas-cocido-kasa-saffron.webp',
   rape: '/assets/flavours/croquetas-rape-gamba-kasa-saffron.webp',
   chorizo: CHORIZO_FLAVOUR.image,
+  perejil: PEREJIL_FLAVOUR.image,
 };
 
 const getKnownFlavourImage = (flavour) => {
   if (!flavour) return undefined;
-  if (isChorizoFlavour(flavour)) return FLAVOUR_IMAGES.chorizo;
+  const launch = findLaunch(flavour);
+  if (launch) return launch.data.image;
   const str = `${flavour.slug || ''} ${flavour.spanishName || ''} ${typeof flavour.name === 'object' && flavour.name !== null ? Object.values(flavour.name).join(' ') : flavour.name || ''}`.toLowerCase();
   if (str.includes('jamon') || str.includes('jamón') || str.includes('ibérico') || str.includes('iberic') || str.includes('pernil')) return FLAVOUR_IMAGES.jamon;
   if (str.includes('boletus') || str.includes('edulis') || str.includes('ceps') || str.includes('mushroom')) return FLAVOUR_IMAGES.boletus;
@@ -27,7 +31,7 @@ const getKnownFlavourImage = (flavour) => {
 };
 
 export const getFlavourImage = (flavour) => {
-  if (isChorizoFlavour(flavour) && flavour.image) return flavour.image;
+  if (isLaunchFlavour(flavour) && flavour.image) return flavour.image;
   return getKnownFlavourImage(flavour) || (flavour?.image?.startsWith('/') ? flavour.image : FLAVOUR_IMAGES.jamon);
 };
 

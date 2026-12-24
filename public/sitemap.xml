@@ -286,4 +286,32 @@
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
+  <!-- 10. Cod & Parsley Croquettes -->
+  <url>
+    <loc>https://www.kasasaffron.com/flavours/cod-and-parsley-croquettes</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.kasasaffron.com/flavours/cod-and-parsley-croquettes"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.kasasaffron.com/flavours/croquetas-de-bacalao-y-perejil"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.kasasaffron.com/flavours/croquetes-de-bacalla-i-julivert"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.kasasaffron.com/flavours/cod-and-parsley-croquettes"/>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://www.kasasaffron.com/flavours/croquetas-de-bacalao-y-perejil</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.kasasaffron.com/flavours/cod-and-parsley-croquettes"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.kasasaffron.com/flavours/croquetas-de-bacalao-y-perejil"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.kasasaffron.com/flavours/croquetes-de-bacalla-i-julivert"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.kasasaffron.com/flavours/cod-and-parsley-croquettes"/>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://www.kasasaffron.com/flavours/croquetes-de-bacalla-i-julivert</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.kasasaffron.com/flavours/cod-and-parsley-croquettes"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.kasasaffron.com/flavours/croquetas-de-bacalao-y-perejil"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.kasasaffron.com/flavours/croquetes-de-bacalla-i-julivert"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.kasasaffron.com/flavours/cod-and-parsley-croquettes"/>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
 </urlset>

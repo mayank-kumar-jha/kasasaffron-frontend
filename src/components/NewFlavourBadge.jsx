@@ -1,5 +1,5 @@
 import React from 'react';
-import { hasNewFlavourBadge } from '../data/chorizoFlavour';
+import { hasNewFlavourBadge } from '../data/launchFlavours';
 
 const labels = { en: 'NEW', es: 'NUEVO', ca: 'NOU', cat: 'NOU' };
 

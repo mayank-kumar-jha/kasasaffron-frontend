@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useAdmin } from '../context/AdminContext';
 import ImageUploader from './ImageUploader';
-import { createChorizoAdminDraft, isChorizoFlavour } from '../data/chorizoFlavour';
+import { LAUNCHES, createAdminDraft, findLaunch } from '../data/launchFlavours';
 
 const LANGS = ['en', 'es', 'cat'];
 const LANG_LABELS = { en: 'EN', es: 'ES', cat: 'CAT' };
@@ -148,9 +148,9 @@ export default function FlavoursEditor() {
         </div>
         {!adding && !editing && (
           <div className="flex flex-wrap gap-2">
-            {!isFlavoursLoading && !flavours.some(isChorizoFlavour) && (
-              <button onClick={() => setAdding(createChorizoAdminDraft())} className="px-5 py-2.5 border border-[#E6C587]/40 text-[#E6C587] font-bold text-xs tracking-widest uppercase rounded-xl hover:bg-[#E6C587]/10 transition-all">Add Chorizo Ibérico</button>
-            )}
+            {!isFlavoursLoading && LAUNCHES.filter(launch => !flavours.some(f => findLaunch(f) === launch)).map(launch => (
+              <button key={launch.data.number} onClick={() => setAdding(createAdminDraft(launch))} className="px-5 py-2.5 border border-[#E6C587]/40 text-[#E6C587] font-bold text-xs tracking-widest uppercase rounded-xl hover:bg-[#E6C587]/10 transition-all">{launch.adminLabel}</button>
+            ))}
             <button onClick={() => setAdding(EMPTY_FLAVOUR)} className="flex items-center gap-2 px-5 py-2.5 bg-[#E6C587] text-[#0d0002] font-bold text-xs tracking-widest uppercase rounded-xl hover:bg-white transition-all">
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" /></svg>
               Add Flavour

@@ -90,7 +90,7 @@
     "sec2Title": "Per Què Triar KasaSaffron",
     "sec3Badge": "••• En Números •••",
     "sec4Badge": "••• El Nostre Catàleg •••",
-    "sec4Title": "Vuit Sabors d'Autor",
+    "sec4Title": "Deu Sabors d'Autor",
     "sec4Desc": "Cada croqueta és elaborada a mà utilitzant tècniques tradicionals i els millors ingredients naturals.",
     "sec4Scroll": "Desplaça per explorar",
     "sec5Badge": "••• A qui servim •••",
@@ -427,7 +427,7 @@
     "netQty": "Quantitat Neta",
     "catalogue": "Col·lecció Completa",
     "exploreMore": "Explorar Altres Sabors Artesanals",
-    "viewAll": "Veure els 8 Sabors",
+    "viewAll": "Veure els {{count}} Sabors",
     "viewRecipe": "Veure Detalls"
   }
 }
