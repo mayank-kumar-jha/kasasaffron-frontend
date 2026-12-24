@@ -2715,3 +2715,38 @@ body {
         -webkit-backdrop-filter: var(--tw-backdrop-blur, blur(12px));
     }
 }
+
+/* ==========================================================================
+   Home hero on short and tablet-landscape windows: keep the heading compact so
+   the description and feature strip fit without touching
+   ========================================================================== */
+@media (min-width: 769px) and (max-width: 1024px) and (orientation: landscape) {
+    .hero-section .hero-content {
+        top: 40px;
+        margin-top: 2vh;
+    }
+}
+
+@media (min-width: 769px) and (max-height: 680px) {
+    .hero-section .main-title {
+        font-size: clamp(40px, min(8vw, 14vh), 110px);
+        margin-top: 6px;
+    }
+
+    .hero-section .script-title {
+        font-size: clamp(36px, min(6vw, 11vh), 85px);
+    }
+
+    .hero-section .kasa-hero-side-tree {
+        height: clamp(100px, min(15.8vw, 26vh), 224px);
+    }
+
+    .hero-section .script-title-wrapper {
+        margin-top: calc(-1 * min(2.2vw, 3.6vh));
+    }
+
+    /* the description is nudged up 20px, so leave the heart that much room */
+    .hero-section .tiny-heart {
+        margin: 4px 0 24px;
+    }
+}

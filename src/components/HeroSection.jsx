@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, useLayoutEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { useAdmin } from '../context/AdminContext';
@@ -16,6 +16,36 @@ const HeroSection = memo(({ leftGroupRef, rightGroupRef, topGroupRef, textRef, f
         pointerEvents: 'none',
         willChange: 'transform, opacity',
     };
+
+    // The feature strip is positioned from the window size, but the text above it grows
+    // with fonts and language. Push the strip down whenever the two would touch.
+    useLayoutEffect(() => {
+        const text = textRef.current;
+        const features = featuresRef.current;
+        if (!text || !features) return undefined;
+
+        // offset* values ignore transforms, so scroll animations don't disturb the measurement
+        const keepBelowText = () => {
+            features.style.marginTop = '';
+            const description = text.querySelector('.description');
+            const firstItem = features.querySelector('.feature-item');
+            if (!description || !firstItem) return;
+            const lift = new DOMMatrix(getComputedStyle(description).transform).m42;
+            const textBottom = text.offsetTop + description.offsetTop + description.offsetHeight + lift;
+            const overlap = textBottom + 14 - (features.offsetTop + firstItem.offsetTop);
+            if (overlap > 0) features.style.marginTop = `${overlap}px`;
+        };
+
+        keepBelowText();
+        const observer = new ResizeObserver(keepBelowText);
+        observer.observe(text);
+        window.addEventListener('resize', keepBelowText);
+        document.fonts?.ready.then(keepBelowText);
+        return () => {
+            observer.disconnect();
+            window.removeEventListener('resize', keepBelowText);
+        };
+    }, [textRef, featuresRef, christmasTheme]);
 
     return (
         <>
