@@ -1,0 +1,176 @@
+# Runs a Nebula client website coding job completely in the cloud (no laptop needed).
+# Triggered from your phone / Cloudflare Worker via workflow_dispatch.
+# Supports whichever API key you add in GitHub Secrets:
+#   - OPENAI_API_KEY (uses Codex CLI)
+#   - ANTHROPIC_API_KEY (uses Claude Code CLI)
+#   - GEMINI_API_KEY (uses Gemini API review + optional summary)
+# Always pushes to a new branch `nebula/job-<id>` and opens a PR — never pushes straight to `main`.
+name: Nebula Cloud Job
+
+on:
+  workflow_dispatch:
+    inputs:
+      job_id:
+        description: "Nebula job ID"
+        required: true
+      task:
+        description: "Plain-English change requested by owner"
+        required: true
+      build_cmd:
+        description: "Build command"
+        required: false
+        default: "npm run build"
+      test_cmd:
+        description: "Test command"
+        required: false
+        default: ""
+      max_fix_rounds:
+        description: "Maximum reviewer auto-fix rounds (0-2)"
+        required: false
+        default: "2"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  nebula_job:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      JOB_ID: ${{ inputs.job_id }}
+      TASK: ${{ inputs.task }}
+      BUILD_CMD: ${{ inputs.build_cmd }}
+      TEST_CMD: ${{ inputs.test_cmd }}
+      MAX_FIX_ROUNDS: ${{ inputs.max_fix_rounds }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install dependencies (safe mode)
+        run: |
+          if [ -f package-lock.json ]; then npm ci --ignore-scripts --no-audit --no-fund
+          elif [ -f package.json ]; then npm install --ignore-scripts --no-audit --no-fund
+          fi
+
+      - name: Create isolated job branch
+        run: |
+          BRANCH="nebula/job-${JOB_ID}"
+          git config user.name "Nebula Copilot"
+          git config user.email "nebula@noreply.local"
+          git checkout -B "$BRANCH"
+          echo "NEBULA_BRANCH=$BRANCH" >> "$GITHUB_ENV"
+
+      - name: Run coding agent
+        id: agent
+        run: |
+          mkdir -p /tmp/nebula-cloud
+          if [ -n "$OPENAI_API_KEY" ]; then
+            npm install -g @openai/codex >/dev/null 2>&1
+            codex exec --full-auto "Task: ${TASK}. Do not modify .env or secrets. Keep changes minimal." > /tmp/nebula-cloud/agent.log 2>&1
+            echo "AGENT_USED=codex" >> "$GITHUB_ENV"
+          elif [ -n "$ANTHROPIC_API_KEY" ]; then
+            npm install -g @anthropic-ai/claude-code >/dev/null 2>&1
+            claude -p "Task: ${TASK}. Do not modify .env or secrets. Keep changes minimal." --dangerously-skip-permissions > /tmp/nebula-cloud/agent.log 2>&1
+            echo "AGENT_USED=claude" >> "$GITHUB_ENV"
+          else
+            echo "No OPENAI_API_KEY or ANTHROPIC_API_KEY secret set." > /tmp/nebula-cloud/agent.log
+            exit 1
+          fi
+
+      - name: Build and test
+        id: checks
+        run: |
+          set +e
+          BUILD_OK=1
+          TEST_OK=1
+          if [ -n "$BUILD_CMD" ]; then
+            bash -lc "$BUILD_CMD" > /tmp/nebula-cloud/build.log 2>&1 || BUILD_OK=0
+          fi
+          if [ -n "$TEST_CMD" ]; then
+            bash -lc "$TEST_CMD" > /tmp/nebula-cloud/test.log 2>&1 || TEST_OK=0
+          fi
+          echo "BUILD_OK=$BUILD_OK" >> "$GITHUB_ENV"
+          echo "TEST_OK=$TEST_OK" >> "$GITHUB_ENV"
+          if [ "$BUILD_OK" -eq 0 ] || [ "$TEST_OK" -eq 0 ]; then
+            exit 1
+          fi
+
+      - name: Fast Gemini Reviewer (if GEMINI_API_KEY is set)
+        if: always() && env.GEMINI_API_KEY != ''
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const { execSync } = require("node:child_process");
+            (async () => {
+              const diff = execSync("git diff --no-color").toString("utf8").slice(0, 14000);
+              if (!diff.trim()) return fs.writeFileSync("/tmp/nebula-cloud/review.txt", "No code changes detected.");
+              const body = {
+                contents: [{ role: "user", parts: [{ text: `Review this git diff for task: ${process.env.TASK}\nReply in 3 short bullet points: Verdict (approve/revise/block), key risk (if any), and summary.\n\n${diff}` }] }],
+                generationConfig: { maxOutputTokens: 500 }
+              };
+              const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY },
+                body: JSON.stringify(body)
+              });
+              const data = await res.json().catch(() => ({}));
+              const text = (data?.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("").trim() || "Review unavailable.";
+              fs.writeFileSync("/tmp/nebula-cloud/review.txt", text);
+            })();
+          ' || true
+
+      - name: Commit, push branch, and open Pull Request
+        if: success()
+        id: pr
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "PR_URL=" >> "$GITHUB_ENV"
+            echo "SUMMARY=No file changes were produced." >> "$GITHUB_ENV"
+            exit 0
+          fi
+          git add -A
+          git commit -m "Nebula cloud job ${JOB_ID}: ${TASK:0:60}"
+          git push -u origin "$NEBULA_BRANCH" --force-with-lease
+          REVIEW="$(cat /tmp/nebula-cloud/review.txt 2>/dev/null || echo 'Reviewer skipped (add GEMINI_API_KEY to enable).')"
+          BODY="## Nebula Cloud Job #${JOB_ID}\n\n**Task:** ${TASK}\n**Agent:** ${AGENT_USED:-unknown}\n\n### Review\n${REVIEW}\n\n_Created automatically with laptop off. Review and merge when ready._"
+          PR_URL="$(gh pr create --title "Nebula job ${JOB_ID}: ${TASK:0:60}" --body "$(printf '%b' "$BODY")" --head "$NEBULA_BRANCH" --base "${{ github.event.repository.default_branch }}" 2>/dev/null || true)"
+          echo "PR_URL=$PR_URL" >> "$GITHUB_ENV"
+          echo "REVIEW_TEXT=$(echo "$REVIEW" | tr '\n' ' ' | cut -c1-400)" >> "$GITHUB_ENV"
+
+      - name: Notify Cloudflare Worker callback (rings phone even with laptop off)
+        if: always() && secrets.NEBULA_CALLBACK_URL != ''
+        env:
+          CALLBACK_URL: ${{ secrets.NEBULA_CALLBACK_URL }}
+          CALLBACK_TOKEN: ${{ secrets.NEBULA_CALLBACK_TOKEN }}
+          STATUS: ${{ job.status }}
+        run: |
+          node -e '
+            const body = {
+              jobId: process.env.JOB_ID,
+              project: process.env.GITHUB_REPOSITORY,
+              branch: process.env.NEBULA_BRANCH || "",
+              status: process.env.STATUS,
+              stage: process.env.STATUS === "success" ? "ready" : "blocked",
+              prUrl: process.env.PR_URL || "",
+              summary: `Cloud job ${process.env.JOB_ID} finished with status: ${process.env.STATUS}`,
+              review: process.env.REVIEW_TEXT || "",
+              ring: true
+            };
+            fetch(process.env.CALLBACK_URL, {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "Authorization": "Bearer " + process.env.CALLBACK_TOKEN },
+              body: JSON.stringify(body)
+            }).catch(() => {});
+          ' || true
