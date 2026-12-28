@@ -1,7 +1,8 @@
-import React, { useState, useEffect, useLayoutEffect, Suspense } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation, useNavigationType, Navigate } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import { AdminProvider, useAdmin } from './context/AdminContext';
+import { trackPageView } from './utils/metaPixel';
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
@@ -165,7 +166,16 @@ function AppContent({ isPreloading }) {
   const isAuthPage = location.pathname === '/auth';
   const isAdminPage = location.pathname.startsWith('/admin');
   const isHomePage = location.pathname === '/';
+  const lastTrackedPath = useRef(location.pathname);
   const [isMobile, setIsMobile] = useState(typeof window !== 'undefined' ? window.innerWidth <= 768 : false);
+
+  useEffect(() => {
+    if (location.pathname === lastTrackedPath.current) return;
+    lastTrackedPath.current = location.pathname;
+    if (!isAdminPage) {
+      trackPageView();
+    }
+  }, [location.pathname, isAdminPage]);
 
   useEffect(() => {
     const handleResize = () => setIsMobile(window.innerWidth <= 768);

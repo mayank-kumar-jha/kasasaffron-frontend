@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 import { getCurrentUserLocal } from '../api/auth.service';
 import { getStoredChristmasTheme, CHRISTMAS_EVENT, CHRISTMAS_STORAGE_KEY } from '../utils/christmasTheme';
+import { trackAddToCart } from '../utils/metaPixel';
 
 const CartContext = createContext();
 
@@ -126,6 +127,7 @@ export const CartProvider = ({ children }) => {
       }
     });
     
+    trackAddToCart(item);
     showToast(`Added ${item.quantity || 1}x to cart`);
   };
 

@@ -15,6 +15,7 @@ import CoinsPanel from './components/CoinsPanel';
 import CroquettaCoin from './components/CroquettaCoin';
 import { COINS_CHANGED, useCoins } from './components/useCoins';
 import { getFlavourImage } from './utils/flavourImages';
+import { trackInitiateCheckout, trackPurchase } from './utils/metaPixel';
 import { loadStripe } from '@stripe/stripe-js';
 import { Elements, CardElement, useStripe, useElements } from '@stripe/react-stripe-js';
 
@@ -256,6 +257,7 @@ export default function Checkout() {
       } else if (data?.data?.clientSecret) {
         setClientSecret(data.data.clientSecret);
         setOrderId(data.data.orderId);
+        trackInitiateCheckout(cartItems, total);
         setStep('payment');
       } else {
         throw new Error('Failed to create payment intent');
@@ -269,15 +271,24 @@ export default function Checkout() {
 
   const handlePaymentSuccess = async (txId) => {
     setPaymentTxId(txId);
+    const purchaseItems = [...cartItems];
+    const purchaseTotal = total;
+    const purchaseOrderId = orderId;
     
     // Explicitly confirm payment with backend in case webhook is delayed or misses
     try {
-      const { data } = await api.post('/orders/confirm-payment', { paymentIntentId: txId, orderId });
+      const { data } = await api.post('/orders/confirm-payment', { paymentIntentId: txId, orderId: purchaseOrderId });
       setCoinsEarned(data?.data?.coinsEarned || 0);
       window.dispatchEvent(new Event(COINS_CHANGED));
     } catch (err) {
       console.error('Failed to confirm payment status with backend:', err);
     }
+
+    trackPurchase({
+      orderId: purchaseOrderId,
+      items: purchaseItems,
+      total: purchaseTotal,
+    });
 
     clearCart();
     setStep('success');
